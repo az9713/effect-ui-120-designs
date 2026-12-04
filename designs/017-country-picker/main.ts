@@ -26,7 +26,7 @@ const Message = UiSchema.TaggedEnum({
   RequestedOpen: {},
   RequestedClose: {},
   Picked: { code: Schema.String },
-  Edited: { text: Schema.String }
+  Edited: { text: Schema.String, reason: Schema.String }
 })
 
 const labelOf = (code: string) => countries.find((item) => item.value === code)?.label ?? "None"
@@ -45,7 +45,12 @@ export const CountryPicker = Html.component({
     RequestedOpen: ($) => $.evolve({ open: true }),
     RequestedClose: ($) => $.evolve({ open: false }),
     Picked: ($, { code }) => $.evolve({ code, open: false }),
-    Edited: ($, { text }) => $.evolve({ text, open: true })
+    Edited: ($, { text, reason }) =>
+      reason === "escape-key"
+        ? $.evolve({ open: false })
+        : reason === "input-clear"
+          ? $.evolve({ text, open: false })
+          : $.evolve({ text, open: true })
   },
   head: () => [Head.title("Shipping country")],
   view: (h, model) =>
@@ -69,7 +74,7 @@ export const CountryPicker = Html.component({
             RequestedOpen: () => Message.RequestedOpen(),
             RequestedClose: () => Message.RequestedClose(),
             Picked: ({ value }) => Message.Picked({ code: typeof value === "string" ? value : "" }),
-            RequestedInputValue: ({ inputValue }) => Message.Edited({ text: inputValue }),
+            RequestedInputValue: ({ inputValue, reason }) => Message.Edited({ text: inputValue, reason }),
             Highlighted: () => undefined,
             Settled: () => undefined
           },

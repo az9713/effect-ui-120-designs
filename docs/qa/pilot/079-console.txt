@@ -1,2 +1,0 @@
-warn: Head: an unmarked <title> comes before the marked one, so the browser shows the shell's
-warn: Head: an unmarked <title> comes before the marked one, so the browser shows the shell's

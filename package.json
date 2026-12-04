@@ -9,6 +9,7 @@
     "test": "mkdir -p docs/qa/pilot && vitest run --reporter=json --outputFile=docs/qa/pilot/087-vitest.json",
     "report": "node scripts/story-report.mjs",
     "build": "node scripts/build.mjs",
+    "terminals": "node scripts/terminal-smoke.mjs",
     "capture": "bun designs/092-task-board/capture.ts && bun designs/118-cart-hosts/capture.ts"
   },
   "dependencies": {

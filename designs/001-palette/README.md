@@ -1,0 +1,15 @@
+Effect UI — MIT License
+Copyright (c) 2023 Effectful Technologies Inc
+Independent design, not an official Effect design.
+
+# 001 Palette
+
+Command palette: Dialog plus Autocomplete. Cmd/Ctrl+K opens it, typing filters, arrows and Enter run an action, and Esc closes and returns focus to the trigger.
+
+```bash
+npm run build
+```
+
+Open `designs/001-palette/dist/index.html`.
+
+Rough agent time: 20 minutes. TypeScript and CSS in this folder: 179 lines, not counting the library or the built file.

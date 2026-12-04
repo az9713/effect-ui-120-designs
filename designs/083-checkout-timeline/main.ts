@@ -43,7 +43,7 @@ export const Checkout = Html.component({
       h.div.class("layout").children(
         h.section.class("card").children(
           h.h2.children("Sample mug"),
-          h.p.class("muted").children("Each button sends a message. Open the inspector in the corner: every row shows a Model diff, and the time-travel slider repaints an earlier state while this page keeps running."),
+          h.p.class("muted").children("Each button sends a message. At a wide window the inspector sits beside this checkout. Every row shows a Model diff. During time travel the live app runs hidden; Resume restores it."),
           h.div.class("row").children(
             h.button.attr("aria-label", "Fewer").on("click", Message.ChangedQty({ qty: model.qty - 1 })).children("−"),
             h.span.attr("aria-live", "polite").children(String(model.qty)),

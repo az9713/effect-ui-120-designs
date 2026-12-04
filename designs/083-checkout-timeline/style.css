@@ -10,3 +10,19 @@
 @media (min-width: 900px) {
   .layout { grid-template-columns: minmax(0, 1.2fr) minmax(240px, 0.8fr); }
 }
+/* DevTools.layer only accepts a corner. At 1280 the checkout stays in the left
+   column and the inspector iframe is capped to the right. At 390 the open
+   panel is a short bottom float so the checkout buttons stay above it. */
+@media (min-width: 1280px) {
+  .page { max-width: 760px; margin-left: 24px; margin-right: 480px; }
+  iframe[data-effect-ui-devtools] {
+    max-width: 456px !important;
+    max-height: calc(100vh - 24px) !important;
+  }
+}
+@media (max-width: 500px) {
+  iframe[data-effect-ui-devtools] {
+    max-width: calc(100vw - 16px) !important;
+    max-height: 220px !important;
+  }
+}

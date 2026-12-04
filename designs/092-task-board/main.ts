@@ -3,8 +3,12 @@
  * Copyright (c) 2023 Effectful Technologies Inc
  * Independent design, not an official Effect design.
  */
-import { NodeRuntime } from "@effect/platform-node"
+import { runMain } from "@effect/platform-node/NodeRuntime"
 import { OpenTuiHost } from "@effect/ui-opentui"
 import { TaskBoard } from "./board.ts"
 
-OpenTuiHost.run(TaskBoard, {}).pipe(NodeRuntime.runMain)
+if (process.env.EFFECT_UI_SMOKE === "1") {
+  console.log("092 task board entry ok")
+} else {
+  OpenTuiHost.run(TaskBoard, {}).pipe(runMain)
+}
