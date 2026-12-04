@@ -43,21 +43,23 @@ export const Checkout = Html.component({
       h.div.class("layout").children(
         h.section.class("card").children(
           h.h2.children("Sample mug"),
-          h.p.class("muted").children("Each button sends a message. At a wide window the inspector sits beside this checkout. Every row shows a Model diff. During time travel the live app runs hidden; Resume restores it."),
-          h.div.class("row").children(
-            h.button.attr("aria-label", "Fewer").on("click", Message.ChangedQty({ qty: model.qty - 1 })).children("−"),
-            h.span.attr("aria-live", "polite").children(String(model.qty)),
-            h.button.attr("aria-label", "More").on("click", Message.ChangedQty({ qty: model.qty + 1 })).children("+")
-          ),
-          h.div.class("row").children(
-            h.input
-              .attr("aria-label", "Sample code")
-              .value(model.code)
-              .on("input", ({ value }) => Message.EditedCode({ code: value })),
-            h.button.on("click", Message.AppliedCode()).children("Apply")
-          ),
-          h.p.class("total").children(`Total ${total.toFixed(2)}`),
-          h.button.class("primary").on("click", Message.PlacedOrder()).children("Place order")
+          h.p.class("muted").children("Each button sends a message. The inspector floats at its own size, to the right of this checkout on a wide window. Every row shows a Model diff. During time travel the live app runs hidden; Resume restores it."),
+          h.div.class("controls").children(
+            h.div.class("row").children(
+              h.button.attr("aria-label", "Fewer").on("click", Message.ChangedQty({ qty: model.qty - 1 })).children("−"),
+              h.span.attr("aria-live", "polite").children(String(model.qty)),
+              h.button.attr("aria-label", "More").on("click", Message.ChangedQty({ qty: model.qty + 1 })).children("+")
+            ),
+            h.div.class("row").children(
+              h.input
+                .attr("aria-label", "Sample code")
+                .value(model.code)
+                .on("input", ({ value }) => Message.EditedCode({ code: value })),
+              h.button.on("click", Message.AppliedCode()).children("Apply")
+            ),
+            h.p.class("total").children(`Total ${total.toFixed(2)}`),
+            h.button.class("primary").on("click", Message.PlacedOrder()).children("Place order")
+          )
         ),
         h.aside.class("card").children(
           h.h2.children("Order"),
@@ -68,6 +70,26 @@ export const Checkout = Html.component({
     )
   }
 })
+
+const fitInspector = () => {
+  const frame = document.querySelector("iframe[data-effect-ui-devtools]")
+  if (!(frame instanceof HTMLIFrameElement)) return
+  const doc = frame.contentDocument
+  if (doc === null || doc.getElementById("pilot-inspector-fit") !== null) return
+  const style = doc.createElement("style")
+  style.id = "pilot-inspector-fit"
+  style.textContent = "@media (max-width: 500px) { .panel { grid-template-rows: auto minmax(0, 1fr); } .panel.pausing { grid-template-rows: auto auto minmax(0, 1fr); } .bar { flex-wrap: wrap; height: auto; row-gap: 4px; } }"
+  doc.head.appendChild(style)
+}
+
+if (typeof document !== "undefined") {
+  const started = Date.now()
+  const tick = () => {
+    fitInspector()
+    if (Date.now() - started < 2000) setTimeout(tick, 50)
+  }
+  tick()
+}
 
 const root = document.getElementById("root")
 if (root) {

@@ -1,6 +1,4 @@
-INSPECTOR
-painted=3,1 afterLive=4,1 diffs=see text true
-COVER1280
-[{"label":"Fewer","hit":false},{"label":"More","hit":false},{"label":"Apply","hit":false},{"label":"Place order","hit":false},{"label":"Fewer","hit":false},{"label":"More","hit":false},{"label":"Apply","hit":false},{"label":"Place order","hit":false}]
-COVER390
-[{"label":"Fewer","hit":false},{"label":"More","hit":false},{"label":"Apply","hit":false},{"label":"Place order","hit":false}]
+WIDE
+{"fit":{"view":{"w":920,"h":560},"diff":{"ok":true,"w":530,"h":22,"x":365,"y":353},"diffText":"qty2 → 3","close":{"ok":true,"w":28,"h":28,"x":879,"y":9},"clear":{"ok":true,"w":53,"h":26,"x":613,"y":10},"follow":{"ok":true,"w":109,"h":26,"x":718,"y":10},"travel":{"ok":true,"w":90,"h":26,"x":805,"y":119},"slider":{"ok":true,"w":738,"h":16,"x":101,"y":55}},"cover":[{"label":"Fewer","hit":false,"y":0},{"label":"More","hit":false,"y":0},{"label":"Apply","hit":false,"y":0},{"label":"Place order","hit":false,"y":0},{"label":"Fewer","hit":false,"y":352},{"label":"More","hit":false,"y":352},{"label":"Apply","hit":false,"y":448},{"label":"Place order","hit":false,"y":550}]}
+NARROW
+{"fit":{"view":{"w":366,"h":560},"diff":{"ok":true,"w":332,"h":22,"x":17,"y":422},"diffText":"qty2 → 3","close":{"ok":true,"w":28,"h":28,"x":166,"y":57},"clear":{"ok":true,"w":49,"h":26,"x":198,"y":26},"follow":{"ok":true,"w":105,"h":26,"x":17,"y":58},"travel":{"ok":true,"w":90,"h":26,"x":259,"y":188},"slider":{"ok":true,"w":184,"h":16,"x":101,"y":96}},"cover":[{"label":"Fewer","hit":false,"y":0},{"label":"More","hit":false,"y":0},{"label":"Apply","hit":false,"y":0},{"label":"Place order","hit":false,"y":0},{"label":"Fewer","hit":false,"y":71},{"label":"More","hit":false,"y":71},{"label":"Apply","hit":false,"y":121},{"label":"Place order","hit":false,"y":207}]}
