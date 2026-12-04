@@ -1,0 +1,21 @@
+/* Effect UI — MIT License
+   Copyright (c) 2023 Effectful Technologies Inc
+   Independent design, not an official Effect design. */
+:root {
+  color-scheme: dark;
+  --bg: #10120e;
+  --panel: #1a1d16;
+  --ink: #f4f0e6;
+  --muted: #cfc8b6;
+  --line: #3c4033;
+  --accent: #d6f25c;
+  --accent-ink: #14160c;
+  --focus: #ffe56a;
+  --danger: #ffb4a8;
+  --ok: #b7e39a;
+  --warn: #f0d48a;
+  --sans: ui-sans-serif, system-ui, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  --space: 16px;
+  --radius: 8px;
+}

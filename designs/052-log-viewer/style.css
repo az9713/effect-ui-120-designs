@@ -1,0 +1,12 @@
+/* Effect UI — MIT License
+   Copyright (c) 2023 Effectful Technologies Inc
+   Independent design, not an official Effect design. */
+@import "../tokens.css";
+@import "../base.css";
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; margin-bottom: 12px; }
+.toolbar label { display: flex; flex-direction: column; gap: 4px; font: 12px var(--mono); color: var(--muted); min-width: 0; flex: 1; }
+.scroller { height: min(60vh, 640px); min-height: 240px; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+.rows { list-style: none; margin: 0; padding: 0; }
+.row { padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.row p { margin: 4px 0 0; color: var(--muted); }
+.meta { font: 13px var(--mono); }

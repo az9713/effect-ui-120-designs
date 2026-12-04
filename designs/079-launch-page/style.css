@@ -1,0 +1,7 @@
+/* Effect UI — MIT License
+   Copyright (c) 2023 Effectful Technologies Inc
+   Independent design, not an official Effect design. */
+@import "../tokens.css";
+@import "../base.css";
+.output { font-size: 64px; line-height: 1; margin: 12px 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }

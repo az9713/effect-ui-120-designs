@@ -1,0 +1,15 @@
+/* Effect UI — MIT License
+   Copyright (c) 2023 Effectful Technologies Inc
+   Independent design, not an official Effect design. */
+@import "../tokens.css";
+@import "../base.css";
+.nav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.grid { border-collapse: separate; border-spacing: 4px; width: 100%; max-width: 420px; }
+.grid th { font: 12px var(--mono); color: var(--muted); font-weight: 600; }
+.grid td { padding: 0; }
+.day { width: 44px; min-width: 44px; padding: 0; }
+.day[data-selected], .day[data-in-range] { background: #2a3118; }
+.day[data-range-start], .day[data-range-end] { background: var(--accent); color: var(--accent-ink); }
+.day[data-unavailable] { color: var(--danger); text-decoration: line-through; }
+.day:disabled { color: #6e6a60; }
+.summary { font: 16px var(--mono); }

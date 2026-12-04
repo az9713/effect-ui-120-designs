@@ -1,0 +1,90 @@
+EARLY
+Skip to content
+
+EFFECT UI · COMMAND MODES
+
+Upload lanes
+
+Same three-file burst. No network: each file is a timer. Switch keeps the latest. Queue runs one at a time.
+
+concurrent
+
+Lane busy
+
+Run burst
+Cancel
+Sample file 1
+Running
+Sample file 2
+Running
+Sample file 3
+Running
+switch
+
+Lane busy
+
+Run burst
+Cancel
+Sample file 1
+Cancelled
+Sample file 2
+Cancelled
+Sample file 3
+Running
+queue
+
+Lane busy
+
+Run burst
+Cancel
+Sample file 1
+Running
+Sample file 2
+Queued
+Sample file 3
+Queued
+LATER
+Skip to content
+
+EFFECT UI · COMMAND MODES
+
+Upload lanes
+
+Same three-file burst. No network: each file is a timer. Switch keeps the latest. Queue runs one at a time.
+
+concurrent
+
+Lane idle
+
+Run burst
+Cancel
+Sample file 1
+Done
+Sample file 2
+Done
+Sample file 3
+Done
+switch
+
+Lane idle
+
+Run burst
+Cancel
+Sample file 1
+Cancelled
+Sample file 2
+Cancelled
+Sample file 3
+Done
+queue
+
+Lane busy
+
+Run burst
+Cancel
+Sample file 1
+Done
+Sample file 2
+Done
+Sample file 3
+Running

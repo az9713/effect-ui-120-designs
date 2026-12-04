@@ -1,0 +1,17 @@
+/* Effect UI — MIT License
+   Copyright (c) 2023 Effectful Technologies Inc
+   Independent design, not an official Effect design. */
+@import "../tokens.css";
+@import "../base.css";
+.lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.lane { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; background: var(--panel); min-width: 0; }
+.lane ul { list-style: none; margin: 12px 0 0; padding: 0; }
+.lane li { display: flex; justify-content: space-between; gap: 8px; min-height: 44px; align-items: center; border-top: 1px solid var(--line); }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.Running { color: var(--warn); }
+.Done { color: var(--ok); }
+.Cancelled { color: var(--danger); }
+.Queued { color: var(--muted); }
+@media (max-width: 800px) {
+  .lanes { grid-template-columns: 1fr; }
+}

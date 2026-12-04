@@ -1,0 +1,145 @@
+== seeded 80x24 ==
+┌─Tasks────────────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│ New task                                                                     │
+│  ▶ Sample task 1                                                             │
+│    task                                                                      │
+│    Sample task 2                                                             │
+│    task                                                                      │
+│                                                                              │
+│ Sample task 1                                                              █ │
+│ Sample task 2                                                              █ │
+│ Sample task 3                                                              █ │
+│ Sample task 4                                                              █ │
+│ Sample task 5                                                              █ │
+│ Sample task 6                                                                │
+│ Sample task 7                                                                │
+│ Sample task 8                                                                │
+│ Focus: input                                                                 │
+│ Tab moves focus   j/k scroll the list                                        │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+== added 80x24 ==
+┌─Tasks────────────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│ New task                                                                     │
+│    Sample task 12                                                            │
+│    task                                                                      │
+│  ▶ Sample task                                                               │
+│    task                                                                      │
+│                                                                              │
+│ Sample task 1                                                              █ │
+│ Sample task 2                                                              █ │
+│ Sample task 3                                                              █ │
+│ Sample task 4                                                              █ │
+│ Sample task 5                                                              ▀ │
+│ Sample task 6                                                                │
+│ Sample task 7                                                                │
+│ Sample task 8                                                                │
+│ Focus: input                                                                 │
+│ Tab moves focus   j/k scroll the list                                        │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+== select 80x24 ==
+┌─Tasks────────────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│ New task                                                                     │
+│    Sample task 12                                                            │
+│    task                                                                      │
+│  ▶ Sample task                                                               │
+│    task                                                                      │
+│                                                                              │
+│ Sample task 1                                                              █ │
+│ Sample task 2                                                              █ │
+│ Sample task 3                                                              █ │
+│ Sample task 4                                                              █ │
+│ Sample task 5                                                              ▀ │
+│ Sample task 6                                                                │
+│ Sample task 7                                                                │
+│ Sample task 8                                                                │
+│ Focus: select                                                                │
+│ Tab moves focus   j/k scroll the list                                        │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+== scrolled 80x24 ==
+┌─Tasks────────────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│ New task                                                                     │
+│    Sample task 12                                                            │
+│    task                                                                      │
+│  ▶ Sample task                                                               │
+│    task                                                                      │
+│                                                                              │
+│ Sample task 2                                                              ▄ │
+│ Sample task 3                                                              █ │
+│ Sample task 4                                                              █ │
+│ Sample task 5                                                              █ │
+│ Sample task 6                                                              █ │
+│ Sample task 7                                                                │
+│ Sample task 8                                                                │
+│ Sample task 9                                                                │
+│ Focus: list                                                                  │
+│ Tab moves focus   j/k scroll the list                                        │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+== wide 120x40 ==
+┌─Tasks────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                                                                                                                      │
+│ New task                                                                                                             │
+│    Sample task 12                                                                                                    │
+│    task                                                                                                              │
+│  ▶ Sample task                                                                                                       │
+│    task                                                                                                              │
+│                                                                                                                      │
+│ Sample task 2                                                                                                      ▄ │
+│ Sample task 3                                                                                                      █ │
+│ Sample task 4                                                                                                      █ │
+│ Sample task 5                                                                                                      █ │
+│ Sample task 6                                                                                                      █ │
+│ Sample task 7                                                                                                        │
+│ Sample task 8                                                                                                        │
+│ Sample task 9                                                                                                        │
+│ Focus: list                                                                                                          │
+│ Tab moves focus   j/k scroll the list                                                                                │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘

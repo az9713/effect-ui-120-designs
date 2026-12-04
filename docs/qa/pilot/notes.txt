@@ -1,0 +1,9 @@
+001 empty=true ran=Ran: Zoom out focusAfterEnter=palette-trigger focusAfterEsc=palette-trigger trap=[{"tag":"INPUT","inside":true},{"tag":"BUTTON","inside":true},{"tag":"INPUT","inside":true},{"tag":"BUTTON","inside":true},{"tag":"INPUT","inside":true},{"tag":"BUTTON","inside":true}] overflow=0/0 contrast=[{"name":"body","ratio":16.55},{"name":"muted","ratio":11.29},{"name":"kicker","ratio":14.99},{"name":"primary","ratio":14.54}] small=0
+017 none=true roles={"combobox":"combobox","listbox":"listbox","options":0,"images":0} selected=Selected: Sample North Amberbay (S002) overflow=0/0 small=0
+032 probe={"blockedText":"31","blockedDisabled":true,"aria":null} afterArrow={"text":"18","aria":"true"} month=July 2026 summary=4 nights · 2026-06-16 to 2026-06-20 overflow=0/0 small=0
+052 fps=61.4 maxRows=22 window=21 jumped=true overflow=0
+073 earlyCancelled=true earlyQueued=true laterDone=true overflow=0
+079 static=true count 0->1 hydrationWarnings=0
+083 frames=2 live=true inspector=painted=3,1 afterLive=4,1 diffs=see text true
+087 textHas2=true overflow check done
+118 total=8 text=true 
