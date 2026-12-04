@@ -20,7 +20,7 @@ export const HotelCases = Case.make(HotelCalendar, {
   },
   range: {
     model: {
-      stay: { start: day("2026-06-16"), end: day("2026-06-20") },
+      stay: { start: day("2026-06-19"), end: day("2026-06-22") },
       month: day("2026-06-01")
     }
   },
