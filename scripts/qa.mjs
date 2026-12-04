@@ -156,6 +156,12 @@ try {
     await wide.page.click("[role=combobox]")
     await wide.page.keyboard.type("zzzz")
     const none = await wide.page.$eval("body", (el) => el.innerText.includes("No matching country"))
+    await wide.page.keyboard.press("Escape")
+    await new Promise((r) => setTimeout(r, 120))
+    const esc = await wide.page.evaluate(() => ({
+      list: getComputedStyle(document.querySelector(".popup")).display !== "none",
+      text: document.querySelector("[role=combobox]")?.value ?? ""
+    }))
     const roles = await wide.page.evaluate(() => ({
       combobox: document.querySelector("[role=combobox]")?.getAttribute("role"),
       listbox: document.querySelector("[role=listbox]")?.getAttribute("role") ?? null,
@@ -177,7 +183,7 @@ try {
     await shot(narrow.page, "017-390.png")
     const layN = await layout(narrow.page)
     writeFileSync(resolve(out, "017-console.txt"), [...wide.consoleLines, ...narrow.consoleLines].join("\n"))
-    log(`017 none=${none} roles=${JSON.stringify(roles)} selected=${selected} overflow=${lay.overflow}/${layN.overflow} small=${lay.small.length + layN.small.length}`)
+    log(`017 none=${none} escClosed=${esc.list === false} escText=${JSON.stringify(esc.text)} roles=${JSON.stringify(roles)} selected=${selected} overflow=${lay.overflow}/${layN.overflow} small=${lay.small.length + layN.small.length}`)
     await wide.page.close()
     await narrow.page.close()
   }
@@ -198,10 +204,21 @@ try {
     await wide.page.keyboard.press("ArrowRight")
     await wide.page.keyboard.press("ArrowRight")
     const afterArrow = await wide.page.evaluate(() => ({
-      text: document.activeElement?.textContent,
+      iso: document.activeElement?.getAttribute("data-iso"),
       aria: document.activeElement?.getAttribute("aria-disabled")
     }))
+    await wide.page.evaluate(() => document.querySelector("[data-iso='2026-06-25']")?.focus())
+    await wide.page.keyboard.press("ArrowUp")
+    const from25 = await wide.page.evaluate(() => document.activeElement?.getAttribute("data-iso"))
+    await wide.page.evaluate(() => document.querySelector("[data-iso='2026-07-01']")?.focus())
+    await new Promise((r) => setTimeout(r, 80))
+    await wide.page.keyboard.press("ArrowRight")
+    await new Promise((r) => setTimeout(r, 80))
+    const fromJuly1 = await wide.page.evaluate(() => document.activeElement?.getAttribute("data-iso"))
+    await new Promise((r) => setTimeout(r, 160))
+    await wide.page.evaluate(() => document.querySelector("[data-iso='2026-06-16']")?.focus())
     await wide.page.keyboard.press("PageDown")
+    await new Promise((r) => setTimeout(r, 160))
     const month = await wide.page.$eval("h2", (el) => el.textContent)
     await wide.page.click("[aria-label='Previous month']")
     const clickDay = async (label) => {
@@ -219,13 +236,16 @@ try {
     await clickDay("19")
     await clickDay("22")
     const summary = await wide.page.$eval("[role=status]", (el) => el.textContent)
+    await clickDay("8")
+    await clickDay("8")
+    const zero = await wide.page.$eval("[role=status]", (el) => el.textContent)
     await shot(wide.page, "032-1280.png")
     const lay = await layout(wide.page)
     const narrow = await open("designs/032-hotel-calendar/dist/index.html", 390, 844)
     await shot(narrow.page, "032-390.png")
     const layN = await layout(narrow.page)
     writeFileSync(resolve(out, "032-console.txt"), wide.consoleLines.concat(narrow.consoleLines).join("\n"))
-    log(`032 probe=${JSON.stringify(probe)} afterArrow=${JSON.stringify(afterArrow)} month=${month} rejected=${rejected} summary=${summary} overflow=${lay.overflow}/${layN.overflow} small=${lay.small.length}`)
+    log(`032 probe=${JSON.stringify(probe)} afterArrow=${JSON.stringify(afterArrow)} from25=${from25} fromJuly1=${fromJuly1} month=${month} rejected=${rejected} summary=${summary} zero=${zero} overflow=${lay.overflow}/${layN.overflow} small=${lay.small.length}`)
     await wide.page.close()
     await narrow.page.close()
   }
@@ -322,7 +342,9 @@ try {
       wide.consoleLines.join("\n")
     ].join("\n"))
     writeFileSync(resolve(out, "079-console.txt"), wide.consoleLines.concat(narrow.consoleLines).join("\n"))
-    log(`079 static=${staticText.includes("JavaScript off")} count ${before}->${after} hydrationWarnings=${hydration.length}`)
+    const titleWarn = wide.consoleLines.some((line) => /unmarked <title>/i.test(line))
+    const title = await wide.page.title()
+    log(`079 static=${staticText.includes("JavaScript off")} count ${before}->${after} hydrationWarnings=${hydration.length} titleWarn=${titleWarn} title=${JSON.stringify(title)}`)
     await wide.page.close()
     await narrow.page.close()
   }
@@ -358,11 +380,29 @@ try {
       break
     }
     const live = await wide.page.$eval("body", (el) => el.innerText.includes("Place order"))
+    const cover = async (page) => page.evaluate(() => {
+      const frame = document.querySelector("iframe[data-effect-ui-devtools]")
+      if (!frame) return []
+      const fr = frame.getBoundingClientRect()
+      return [...document.querySelectorAll("button")].map((button) => {
+        const label = button.getAttribute("aria-label") || button.textContent || ""
+        if (!/Fewer|More|Apply|Place/.test(label)) return null
+        const r = button.getBoundingClientRect()
+        const hit = r.width > 0 && !(r.right <= fr.left || r.left >= fr.right || r.bottom <= fr.top || r.top >= fr.bottom)
+        return { label: label.trim(), hit }
+      }).filter(Boolean)
+    })
+    const wideCover = await cover(wide.page)
     await shot(wide.page, "083-1280.png")
     const narrow = await open("designs/083-checkout-timeline/dist/index.html", 390, 844)
+    const narrowFrame = narrow.page.frames().find((frame) => frame !== narrow.page.mainFrame())
+    const narrowOpener = narrowFrame ? await narrowFrame.$("[aria-label='Open the Effect UI inspector']").catch(() => null) : null
+    if (narrowOpener) await narrowOpener.click()
+    await new Promise((r) => setTimeout(r, 400))
+    const narrowCover = await cover(narrow.page)
     await shot(narrow.page, "083-390.png")
-    writeFileSync(resolve(out, "083-console.txt"), wide.consoleLines.concat(narrow.consoleLines, ["INSPECTOR", inspector]).join("\n"))
-    log(`083 frames=${frames.length} live=${live} inspector=${inspector.slice(0, 180).replaceAll("\n", " ")}`)
+    writeFileSync(resolve(out, "083-console.txt"), wide.consoleLines.concat(narrow.consoleLines, ["INSPECTOR", inspector, "COVER1280", JSON.stringify(wideCover), "COVER390", JSON.stringify(narrowCover)]).join("\n"))
+    log(`083 frames=${frames.length} live=${live} cover1280=${JSON.stringify(wideCover)} cover390=${JSON.stringify(narrowCover)} inspector=${inspector.slice(0, 120).replaceAll("\n", " ")}`)
     await wide.page.close()
     await narrow.page.close()
   }

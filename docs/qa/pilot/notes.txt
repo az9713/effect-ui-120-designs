@@ -1,9 +1,9 @@
 001 empty=true ran=Ran: Zoom out focusAfterEnter=palette-trigger focusAfterEsc=palette-trigger trap=[{"tag":"INPUT","inside":true},{"tag":"BUTTON","inside":true},{"tag":"INPUT","inside":true},{"tag":"BUTTON","inside":true},{"tag":"INPUT","inside":true},{"tag":"BUTTON","inside":true}] overflow=0/0 contrast=[{"name":"body","ratio":16.55},{"name":"muted","ratio":11.29},{"name":"kicker","ratio":14.99},{"name":"primary","ratio":14.54}] small=0
-017 none=true roles={"combobox":"combobox","listbox":"listbox","options":0,"images":0} selected=Selected: Sample North Amberbay (S002) overflow=0/0 small=0
-032 probe={"blockedText":"31","blockedDisabled":true,"aria":null} afterArrow={"text":"18","aria":"true"} month=July 2026 rejected=Choose a check-in day, then a check-out day. summary=3 nights · 2026-06-19 to 2026-06-22 overflow=0/0 small=0
-052 fps=61.9 maxRows=22 window=21 jumped=true overflow=0
+017 none=true escClosed=true escText="" roles={"combobox":"combobox","listbox":"listbox","options":200,"images":0} selected=Selected: Sample North Amberbay (S002) overflow=0/0 small=0
+032 probe={"blockedText":"31","blockedDisabled":true,"aria":null} afterArrow={"iso":"2026-06-19","aria":null} from25=2026-06-17 fromJuly1=2026-07-03 month=July 2026 rejected=That stay includes an unavailable night. summary=3 nights · 2026-06-19 to 2026-06-22 zero=Check-out must be after check-in. overflow=0/0 small=0
+052 fps=62 maxRows=22 window=21 jumped=true overflow=0
 073 earlyCancelled=true earlyQueued=true secondIgnored=true laterDone=true overflow=0
-079 static=true count 0->1 hydrationWarnings=0
-083 frames=2 live=true inspector=painted=3,1 afterLive=4,1 diffs=see text true
+079 static=true count 0->1 hydrationWarnings=0 titleWarn=false title="Sample launch: 1"
+083 frames=2 live=true cover1280=[{"label":"Fewer","hit":false},{"label":"More","hit":false},{"label":"Apply","hit":false},{"label":"Place order","hit":false},{"label":"Fewer","hit":false},{"label":"More","hit":false},{"label":"Apply","hit":false},{"label":"Place order","hit":false}] cover390=[{"label":"Fewer","hit":false},{"label":"More","hit":false},{"label":"Apply","hit":false},{"label":"Place order","hit":false}] inspector=painted=3,1 afterLive=4,1 diffs=see text true
 087 textHas2=true overflow check done
 118 total=8 text=true 

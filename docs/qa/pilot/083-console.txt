@@ -1,2 +1,6 @@
 INSPECTOR
 painted=3,1 afterLive=4,1 diffs=see text true
+COVER1280
+[{"label":"Fewer","hit":false},{"label":"More","hit":false},{"label":"Apply","hit":false},{"label":"Place order","hit":false},{"label":"Fewer","hit":false},{"label":"More","hit":false},{"label":"Apply","hit":false},{"label":"Place order","hit":false}]
+COVER390
+[{"label":"Fewer","hit":false},{"label":"More","hit":false},{"label":"Apply","hit":false},{"label":"Place order","hit":false}]

@@ -12,7 +12,7 @@ npm run build
 
 Open `designs/index.html` for the gallery. Browser designs build to one HTML file in `dist/`.
 
-Terminal designs run on Bun 1.3.14 or newer:
+Each design folder has its own README. Terminal designs run on Bun 1.3.14 or newer. `npm run terminals` launches both terminal entries and exits:
 
 ```bash
 bun designs/092-task-board/main.ts
