@@ -92,13 +92,13 @@ let focusTicket = 0
 let chasing = false
 const focusIso = (target: string, hops = 0, ticket = hops === 0 ? ++focusTicket : focusTicket) => {
   if (ticket !== focusTicket) return
-  const button = document.querySelector(`button.day[data-iso="${target}"]`)
+  const button = document.querySelector(`button.day[data-iso="${target}"]:not([data-outside-month])`)
   if (button instanceof HTMLButtonElement && !button.disabled) {
     button.focus()
     return
   }
   if (hops > 8) return
-  const shown = document.querySelector("button.day[data-iso]")?.getAttribute("data-iso") ?? ""
+  const shown = document.querySelector("button.day[data-iso]:not([data-outside-month])")?.getAttribute("data-iso") ?? ""
   const label = target.slice(0, 7) > shown.slice(0, 7) ? "Next month" : "Previous month"
   const nav = document.querySelector(`[aria-label="${label}"]`)
   if (!(nav instanceof HTMLButtonElement) || nav.disabled) return

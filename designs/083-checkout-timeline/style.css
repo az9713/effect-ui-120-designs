@@ -10,19 +10,22 @@
 @media (min-width: 900px) {
   .layout { grid-template-columns: minmax(0, 1.2fr) minmax(240px, 0.8fr); }
 }
-/* DevTools.layer only accepts a corner. At 1280 the checkout stays in the left
-   column and the inspector iframe is capped to the right. At 390 the open
-   panel is a short bottom float so the checkout buttons stay above it. */
+/* The inspector is the library panel, about 920×560, floating from a corner.
+   Do not set its width or height. At 1280 the checkout stays in the left
+   strip beside that panel. At 390 the controls sit in the band above it. */
 @media (min-width: 1280px) {
-  .page { max-width: 760px; margin-left: 24px; margin-right: 480px; }
-  iframe[data-effect-ui-devtools] {
-    max-width: 456px !important;
-    max-height: calc(100vh - 24px) !important;
-  }
+  .page { max-width: 336px; margin: 12px 0 12px 12px; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 500px) {
-  iframe[data-effect-ui-devtools] {
-    max-width: calc(100vw - 16px) !important;
-    max-height: 220px !important;
-  }
+  .page { padding: 8px 8px 0; }
+  h1 { font-size: 22px; margin-bottom: 4px; }
+  .card { display: flex; flex-direction: column; gap: 6px; padding: 8px; }
+  .card h2, .card p { margin: 0; }
+  .card h2 { order: 2; }
+  .controls { display: flex; flex-direction: column; gap: 6px; order: 1; }
+  .controls .row { flex-wrap: nowrap; }
+  .controls input { width: auto; flex: 1 1 auto; min-width: 0; }
+  .card .muted { order: 3; }
+  .total { font-size: 20px; margin: 0; }
 }

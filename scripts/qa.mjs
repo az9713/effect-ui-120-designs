@@ -207,16 +207,37 @@ try {
       iso: document.activeElement?.getAttribute("data-iso"),
       aria: document.activeElement?.getAttribute("aria-disabled")
     }))
+    const showJune = async () => {
+      for (let i = 0; i < 4; i++) {
+        const heading = await wide.page.$eval("h2", (el) => el.textContent ?? "")
+        if (heading.includes("June")) return
+        await wide.page.click("[aria-label='Previous month']")
+        await new Promise((r) => setTimeout(r, 40))
+      }
+    }
+    const focusInMonth = (iso) => wide.page.evaluate((iso) => {
+      document.querySelector(`button.day[data-iso="${iso}"]:not([data-outside-month])`)?.focus()
+    }, iso)
+    const focused = () => wide.page.evaluate(() => ({
+      iso: document.activeElement?.getAttribute("data-iso"),
+      outside: document.activeElement?.hasAttribute("data-outside-month") ?? false,
+      month: document.querySelector("h2")?.textContent ?? ""
+    }))
     await wide.page.evaluate(() => document.querySelector("[data-iso='2026-06-25']")?.focus())
     await wide.page.keyboard.press("ArrowUp")
     const from25 = await wide.page.evaluate(() => document.activeElement?.getAttribute("data-iso"))
-    await wide.page.evaluate(() => document.querySelector("[data-iso='2026-07-01']")?.focus())
-    await new Promise((r) => setTimeout(r, 80))
+    await showJune()
+    await focusInMonth("2026-06-30")
     await wide.page.keyboard.press("ArrowRight")
-    await new Promise((r) => setTimeout(r, 80))
-    const fromJuly1 = await wide.page.evaluate(() => document.activeElement?.getAttribute("data-iso"))
     await new Promise((r) => setTimeout(r, 160))
-    await wide.page.evaluate(() => document.querySelector("[data-iso='2026-06-16']")?.focus())
+    const from30 = await focused()
+    await showJune()
+    await focusInMonth("2026-06-02")
+    await wide.page.keyboard.press("PageDown")
+    await new Promise((r) => setTimeout(r, 160))
+    const from2 = await focused()
+    await showJune()
+    await focusInMonth("2026-06-16")
     await wide.page.keyboard.press("PageDown")
     await new Promise((r) => setTimeout(r, 160))
     const month = await wide.page.$eval("h2", (el) => el.textContent)
@@ -245,7 +266,7 @@ try {
     await shot(narrow.page, "032-390.png")
     const layN = await layout(narrow.page)
     writeFileSync(resolve(out, "032-console.txt"), wide.consoleLines.concat(narrow.consoleLines).join("\n"))
-    log(`032 probe=${JSON.stringify(probe)} afterArrow=${JSON.stringify(afterArrow)} from25=${from25} fromJuly1=${fromJuly1} month=${month} rejected=${rejected} summary=${summary} zero=${zero} overflow=${lay.overflow}/${layN.overflow} small=${lay.small.length}`)
+    log(`032 probe=${JSON.stringify(probe)} afterArrow=${JSON.stringify(afterArrow)} from25=${from25} from30=${JSON.stringify(from30)} from2=${JSON.stringify(from2)} month=${month} rejected=${rejected} summary=${summary} zero=${zero} overflow=${lay.overflow}/${layN.overflow} small=${lay.small.length}`)
     await wide.page.close()
     await narrow.page.close()
   }
@@ -350,59 +371,76 @@ try {
   }
 
   {
-    const wide = await open("designs/083-checkout-timeline/dist/index.html", 1280, 900)
-    await wide.page.click("button[aria-label=More]")
-    await wide.page.click("button[aria-label=More]")
-    const frames = wide.page.frames()
-    let inspector = "no-frame"
-    for (const frame of frames) {
-      const opener = await frame.$("[aria-label='Open the Effect UI inspector']").catch(() => null)
-      if (!opener) continue
+    const inspect = async (page) => {
+      await page.evaluate(() => localStorage.clear())
+      await page.reload({ waitUntil: "load" })
+      await page.waitForSelector("button[aria-label=More]")
+      await page.click("button[aria-label=More]")
+      await page.click("button[aria-label=More]")
+      let frame
+      for (let i = 0; i < 20 && frame === undefined; i++) {
+        frame = page.frames().find((item) => item !== page.mainFrame())
+        if (frame === undefined) await new Promise((r) => setTimeout(r, 100))
+      }
+      if (!frame) return { error: "no-frame" }
+      const opener = await frame.waitForSelector("[aria-label='Open the Effect UI inspector']", { timeout: 3000 }).catch(() => null)
+      if (!opener) return { error: "no-inspector" }
       await opener.click()
       await new Promise((r) => setTimeout(r, 400))
+      const row = await frame.$("button.row-button")
+      if (row) await row.click()
+      await new Promise((r) => setTimeout(r, 300))
       const travel = await frame.evaluateHandle(() =>
         [...document.querySelectorAll("button")].find((button) => button.textContent.includes("Time travel")) ?? null
       )
       const travelEl = travel.asElement()
       if (travelEl) await travelEl.click()
-      const slider = await frame.$("[aria-label='Entry shown on the page']")
-      if (slider) await slider.press("Home")
-      await new Promise((r) => setTimeout(r, 300))
-      const painted = await wide.page.evaluate(() =>
-        [...document.querySelectorAll("[aria-live=polite]")].map((el) => el.textContent)
-      )
-      await wide.page.evaluate(() => document.querySelector("button[aria-label=More]")?.click())
-      const afterLive = await wide.page.evaluate(() =>
-        [...document.querySelectorAll("[aria-live=polite]")].map((el) => el.textContent).join(",")
-      )
-      inspector = `painted=${painted.join(",")} afterLive=${afterLive} diffs=${frame ? "see text" : ""} ` +
-        (await frame.evaluate(() => document.body.innerText.includes("Model") && document.body.innerText.includes("qty")))
-      break
+      await new Promise((r) => setTimeout(r, 200))
+      const fit = await frame.evaluate(() => {
+        const view = { w: window.innerWidth, h: window.innerHeight }
+        const box = (el) => {
+          if (!el) return { ok: false, reason: "missing" }
+          const r = el.getBoundingClientRect()
+          const ok = r.width >= 8 && r.height >= 8 && r.left >= -1 && r.top >= -1 && r.right <= view.w + 1 && r.bottom <= view.h + 1
+          return { ok, w: Math.round(r.width), h: Math.round(r.height), x: Math.round(r.left), y: Math.round(r.top) }
+        }
+        const diff = document.querySelector(".chg ins.new, .chg")
+        return {
+          view,
+          diff: box(diff),
+          diffText: (diff?.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 80),
+          close: box(document.querySelector("button.close")),
+          clear: box(document.querySelector("button.clear")),
+          follow: box(document.querySelector("button.follow")),
+          travel: box([...document.querySelectorAll("button")].find((button) => button.textContent.includes("Time travel")) ?? null),
+          slider: box(document.querySelector("[aria-label='Entry shown on the page']"))
+        }
+      })
+      const cover = await page.evaluate(() => {
+        const host = document.querySelector("iframe[data-effect-ui-devtools]")
+        if (!host) return []
+        const fr = host.getBoundingClientRect()
+        return [...document.querySelectorAll("button")].flatMap((button) => {
+          const label = button.getAttribute("aria-label") || button.textContent || ""
+          if (!/Fewer|More|Apply|Place/.test(label)) return []
+          const r = button.getBoundingClientRect()
+          const hit = r.width > 0 && !(r.right <= fr.left || r.left >= fr.right || r.bottom <= fr.top || r.top >= fr.bottom)
+          return [{ label: label.trim(), hit, y: Math.round(r.top) }]
+        })
+      })
+      return { fit, cover }
     }
-    const live = await wide.page.$eval("body", (el) => el.innerText.includes("Place order"))
-    const cover = async (page) => page.evaluate(() => {
-      const frame = document.querySelector("iframe[data-effect-ui-devtools]")
-      if (!frame) return []
-      const fr = frame.getBoundingClientRect()
-      return [...document.querySelectorAll("button")].map((button) => {
-        const label = button.getAttribute("aria-label") || button.textContent || ""
-        if (!/Fewer|More|Apply|Place/.test(label)) return null
-        const r = button.getBoundingClientRect()
-        const hit = r.width > 0 && !(r.right <= fr.left || r.left >= fr.right || r.bottom <= fr.top || r.top >= fr.bottom)
-        return { label: label.trim(), hit }
-      }).filter(Boolean)
-    })
-    const wideCover = await cover(wide.page)
+    const wide = await open("designs/083-checkout-timeline/dist/index.html", 1280, 900)
+    const wideInspect = await inspect(wide.page)
     await shot(wide.page, "083-1280.png")
     const narrow = await open("designs/083-checkout-timeline/dist/index.html", 390, 844)
-    const narrowFrame = narrow.page.frames().find((frame) => frame !== narrow.page.mainFrame())
-    const narrowOpener = narrowFrame ? await narrowFrame.$("[aria-label='Open the Effect UI inspector']").catch(() => null) : null
-    if (narrowOpener) await narrowOpener.click()
-    await new Promise((r) => setTimeout(r, 400))
-    const narrowCover = await cover(narrow.page)
+    const narrowInspect = await inspect(narrow.page)
     await shot(narrow.page, "083-390.png")
-    writeFileSync(resolve(out, "083-console.txt"), wide.consoleLines.concat(narrow.consoleLines, ["INSPECTOR", inspector, "COVER1280", JSON.stringify(wideCover), "COVER390", JSON.stringify(narrowCover)]).join("\n"))
-    log(`083 frames=${frames.length} live=${live} cover1280=${JSON.stringify(wideCover)} cover390=${JSON.stringify(narrowCover)} inspector=${inspector.slice(0, 120).replaceAll("\n", " ")}`)
+    writeFileSync(resolve(out, "083-console.txt"), wide.consoleLines.concat(narrow.consoleLines, [
+      "WIDE", JSON.stringify(wideInspect),
+      "NARROW", JSON.stringify(narrowInspect)
+    ]).join("\n"))
+    log(`083 wide=${JSON.stringify(wideInspect)} narrow=${JSON.stringify(narrowInspect)}`)
     await wide.page.close()
     await narrow.page.close()
   }

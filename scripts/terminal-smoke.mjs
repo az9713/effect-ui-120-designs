@@ -7,9 +7,8 @@
  * renderer so a missing import (the package-root redis crash) fails the step.
  */
 import { spawn } from "node:child_process"
-import { existsSync } from "node:fs"
 
-const bun = process.env.BUN ?? (existsSync("/home/ubuntu/.bun/bin/bun") ? "/home/ubuntu/.bun/bin/bun" : "bun")
+const bun = process.env.BUN ?? "bun"
 const entries = [
   "designs/092-task-board/main.ts",
   "designs/118-cart-hosts/tui-main.ts"
