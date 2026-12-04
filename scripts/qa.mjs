@@ -1,0 +1,396 @@
+/**
+ * Effect UI — MIT License
+ * Copyright (c) 2023 Effectful Technologies Inc
+ * Independent design, not an official Effect design.
+ */
+import { mkdirSync, writeFileSync } from "node:fs"
+import { resolve } from "node:path"
+import puppeteer from "puppeteer-core"
+
+const out = resolve("docs/qa/pilot")
+mkdirSync(out, { recursive: true })
+const chrome = "/usr/bin/google-chrome"
+const root = resolve(".")
+
+const browser = await puppeteer.launch({
+  executablePath: chrome,
+  headless: true,
+  args: [
+    "--no-sandbox",
+    "--disable-dev-shm-usage",
+    "--disable-background-timer-throttling",
+    "--disable-renderer-backgrounding",
+    "--disable-backgrounding-occluded-windows",
+    "--font-render-hinting=none"
+  ]
+})
+
+const notes = []
+const log = (line) => {
+  console.log(line)
+  notes.push(line)
+}
+
+const fileUrl = (rel) => "file://" + resolve(root, rel)
+
+async function open(rel, width, height, js = true) {
+  const page = await browser.newPage()
+  const consoleLines = []
+  const external = []
+  page.on("console", (msg) => consoleLines.push(`${msg.type()}: ${msg.text()}`))
+  page.on("pageerror", (err) => consoleLines.push(`pageerror: ${err.message}`))
+  page.on("request", (req) => {
+    const url = req.url()
+    if (url.startsWith("file:") || url.startsWith("data:") || url.startsWith("blob:")) return
+    external.push(url)
+  })
+  await page.setViewport({ width, height, deviceScaleFactor: 1 })
+  await page.setJavaScriptEnabled(js)
+  await page.goto(fileUrl(rel), { waitUntil: "load", timeout: 20000 })
+  if (js) {
+    await page.waitForSelector("h1", { timeout: 15000 }).catch(() => {})
+    await new Promise((r) => setTimeout(r, 250))
+  }
+  return { page, consoleLines, external }
+}
+
+async function shot(page, name) {
+  await page.screenshot({ path: resolve(out, name), fullPage: false })
+}
+
+async function layout(page) {
+  return page.evaluate(() => {
+    const doc = document.documentElement
+    const targets = [...document.querySelectorAll("button, input, select")].map((el) => {
+      const box = el.getBoundingClientRect()
+      return { tag: el.tagName, w: Math.round(box.width), h: Math.round(box.height) }
+    })
+    const small = targets.filter((item) => item.w > 0 && (item.w < 44 || item.h < 44))
+    const contrast = (fg, bg) => {
+      const parse = (c) => c.match(/\d+/g).slice(0, 3).map(Number)
+      const lin = (v) => {
+        const s = v / 255
+        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+      }
+      const L = (c) => {
+        const [r, g, b] = parse(c)
+        return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+      }
+      const a = L(fg)
+      const b = L(bg)
+      const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+      return Math.round(ratio * 100) / 100
+    }
+    const cs = getComputedStyle(document.body)
+    const muted = document.querySelector(".muted")
+    const kicker = document.querySelector(".kicker")
+    const primary = document.querySelector("button.primary")
+    const pairs = [
+      ["body", cs.color, cs.backgroundColor],
+      muted ? ["muted", getComputedStyle(muted).color, cs.backgroundColor] : null,
+      kicker ? ["kicker", getComputedStyle(kicker).color, cs.backgroundColor] : null,
+      primary ? ["primary", getComputedStyle(primary).color, getComputedStyle(primary).backgroundColor] : null
+    ].filter(Boolean)
+    return {
+      overflow: doc.scrollWidth - doc.clientWidth,
+      clientWidth: doc.clientWidth,
+      small,
+      contrast: pairs.map(([name, fg, bg]) => ({ name, ratio: contrast(fg, bg) }))
+    }
+  })
+}
+
+try {
+  {
+    const wide = await open("designs/001-palette/dist/index.html", 1280, 800)
+    await wide.page.keyboard.down("Control")
+    await wide.page.keyboard.press("k")
+    await wide.page.keyboard.up("Control")
+    await wide.page.waitForSelector("[role=dialog], .popup", { timeout: 3000 })
+    await wide.page.keyboard.type("zzzz")
+    const empty = await wide.page.$eval("body", (el) => el.innerText.includes("No matching actions"))
+    await wide.page.keyboard.down("Control")
+    await wide.page.keyboard.press("a")
+    await wide.page.keyboard.up("Control")
+    await wide.page.keyboard.press("Backspace")
+    await wide.page.keyboard.type("zoom")
+    await wide.page.keyboard.press("ArrowDown")
+    await wide.page.keyboard.press("Enter")
+    await wide.page.waitForFunction(() => document.querySelector("[role=dialog]") === null)
+    const ran = await wide.page.$eval("[role=status]", (el) => el.textContent)
+    const focus = await wide.page.evaluate(() => document.activeElement?.id || document.activeElement?.getAttribute("aria-label") || document.activeElement?.tagName)
+    await wide.page.keyboard.down("Control")
+    await wide.page.keyboard.press("k")
+    await wide.page.keyboard.up("Control")
+    await wide.page.waitForSelector("[role=dialog]", { timeout: 3000 })
+    await new Promise((r) => setTimeout(r, 100))
+    const trap = []
+    for (let i = 0; i < 6; i++) {
+      trap.push(await wide.page.evaluate(() => {
+        const el = document.activeElement
+        const dialog = document.querySelector("[role=dialog]")
+        return { tag: el?.tagName, inside: dialog ? dialog.contains(el) : false }
+      }))
+      await wide.page.keyboard.press("Tab")
+    }
+    await wide.page.keyboard.press("Escape")
+    await new Promise((r) => setTimeout(r, 150))
+    const after = await wide.page.evaluate(() => document.activeElement?.id || document.activeElement?.textContent || "")
+    await shot(wide.page, "001-1280.png")
+    const lay = await layout(wide.page)
+    const narrow = await open("designs/001-palette/dist/index.html", 390, 844)
+    await narrow.page.keyboard.down("Control")
+    await narrow.page.keyboard.press("k")
+    await narrow.page.keyboard.up("Control")
+    await narrow.page.waitForSelector(".popup", { timeout: 3000 })
+    await shot(narrow.page, "001-390.png")
+    const layN = await layout(narrow.page)
+    writeFileSync(resolve(out, "001-console.txt"), [...wide.consoleLines, ...narrow.consoleLines, `external ${wide.external.length + narrow.external.length}`].join("\n"))
+    log(`001 empty=${empty} ran=${ran} focusAfterEnter=${focus} focusAfterEsc=${after} trap=${JSON.stringify(trap)} overflow=${lay.overflow}/${layN.overflow} contrast=${JSON.stringify(lay.contrast)} small=${lay.small.length}`)
+    await wide.page.close()
+    await narrow.page.close()
+  }
+
+  {
+    const wide = await open("designs/017-country-picker/dist/index.html", 1280, 800)
+    await wide.page.click("[role=combobox]")
+    await wide.page.keyboard.type("zzzz")
+    const none = await wide.page.$eval("body", (el) => el.innerText.includes("No matching country"))
+    const roles = await wide.page.evaluate(() => ({
+      combobox: document.querySelector("[role=combobox]")?.getAttribute("role"),
+      listbox: document.querySelector("[role=listbox]")?.getAttribute("role") ?? null,
+      options: document.querySelectorAll("[role=option]").length,
+      images: document.querySelectorAll("img").length
+    }))
+    await wide.page.keyboard.down("Control")
+    await wide.page.keyboard.press("a")
+    await wide.page.keyboard.up("Control")
+    await wide.page.keyboard.type("Amber")
+    await wide.page.keyboard.press("ArrowDown")
+    await wide.page.keyboard.press("Enter")
+    const selected = await wide.page.$eval("[role=status]", (el) => el.textContent)
+    await wide.page.keyboard.press("Escape")
+    await shot(wide.page, "017-1280.png")
+    const lay = await layout(wide.page)
+    const narrow = await open("designs/017-country-picker/dist/index.html", 390, 844)
+    await narrow.page.click("[role=combobox]")
+    await shot(narrow.page, "017-390.png")
+    const layN = await layout(narrow.page)
+    writeFileSync(resolve(out, "017-console.txt"), [...wide.consoleLines, ...narrow.consoleLines].join("\n"))
+    log(`017 none=${none} roles=${JSON.stringify(roles)} selected=${selected} overflow=${lay.overflow}/${layN.overflow} small=${lay.small.length + layN.small.length}`)
+    await wide.page.close()
+    await narrow.page.close()
+  }
+
+  {
+    const wide = await open("designs/032-hotel-calendar/dist/index.html", 1280, 800)
+    const probe = await wide.page.evaluate(() => {
+      const days = [...document.querySelectorAll("button.day")]
+      const blocked = days.find((el) => el.getAttribute("aria-disabled") === "true" || el.disabled)
+      const enabled = days.find((el) => el.textContent === "16")
+      enabled?.focus()
+      return {
+        blockedText: blocked?.textContent ?? null,
+        blockedDisabled: blocked?.disabled ?? null,
+        aria: blocked?.getAttribute("aria-disabled") ?? null
+      }
+    })
+    await wide.page.keyboard.press("ArrowRight")
+    await wide.page.keyboard.press("ArrowRight")
+    const afterArrow = await wide.page.evaluate(() => ({
+      text: document.activeElement?.textContent,
+      aria: document.activeElement?.getAttribute("aria-disabled")
+    }))
+    await wide.page.keyboard.press("PageDown")
+    const month = await wide.page.$eval("h2", (el) => el.textContent)
+    await wide.page.click("[aria-label='Previous month']")
+    const clickDay = async (label) => {
+      const handle = await wide.page.evaluateHandle((text) =>
+        [...document.querySelectorAll("button.day")].find((el) =>
+          el.textContent === text && el.getAttribute("aria-disabled") !== "true" && !el.disabled && el.getAttribute("data-outside-month") === null
+        ) ?? null
+      , label)
+      const el = handle.asElement()
+      if (el) await el.click()
+    }
+    await clickDay("16")
+    await clickDay("20")
+    const summary = await wide.page.$eval("[role=status]", (el) => el.textContent)
+    await shot(wide.page, "032-1280.png")
+    const lay = await layout(wide.page)
+    const narrow = await open("designs/032-hotel-calendar/dist/index.html", 390, 844)
+    await shot(narrow.page, "032-390.png")
+    const layN = await layout(narrow.page)
+    writeFileSync(resolve(out, "032-console.txt"), wide.consoleLines.concat(narrow.consoleLines).join("\n"))
+    log(`032 probe=${JSON.stringify(probe)} afterArrow=${JSON.stringify(afterArrow)} month=${month} summary=${summary} overflow=${lay.overflow}/${layN.overflow} small=${lay.small.length}`)
+    await wide.page.close()
+    await narrow.page.close()
+  }
+
+  {
+    const wide = await open("designs/052-log-viewer/dist/index.html", 1280, 800)
+    await wide.page.waitForSelector("[data-window]")
+    const fps = await wide.page.evaluate(() => new Promise((resolve) => {
+      const el = document.querySelector(".scroller")
+      let frames = 0
+      const t0 = performance.now()
+      const samples = []
+      const step = (now) => {
+        frames++
+        el.scrollTop += 160
+        samples.push(document.querySelectorAll("li.row").length)
+        if (now - t0 < 1000) requestAnimationFrame(step)
+        else {
+          resolve({
+            frames,
+            ms: Math.round(now - t0),
+            fps: Math.round((frames / ((now - t0) / 1000)) * 10) / 10,
+            maxRows: Math.max(...samples),
+            window: document.querySelector("[data-window]")?.getAttribute("data-window")
+          })
+        }
+      }
+      requestAnimationFrame(step)
+    }))
+    await wide.page.click("input")
+    await wide.page.keyboard.down("Control")
+    await wide.page.keyboard.press("a")
+    await wide.page.keyboard.up("Control")
+    await wide.page.keyboard.type("50000")
+    await wide.page.click("button.primary")
+    await new Promise((r) => setTimeout(r, 300))
+    const jumped = await wide.page.evaluate(() => document.body.innerText.includes("Row 50000"))
+    await shot(wide.page, "052-1280.png")
+    const lay = await layout(wide.page)
+    const narrow = await open("designs/052-log-viewer/dist/index.html", 390, 844)
+    await narrow.page.waitForSelector("[data-window]")
+    const narrowRows = await narrow.page.$eval("[data-window]", (el) => el.getAttribute("data-window"))
+    await shot(narrow.page, "052-390.png")
+    writeFileSync(resolve(out, "052-fps.json"), JSON.stringify({ ...fps, jumped, narrowRows }, null, 2))
+    writeFileSync(resolve(out, "052-console.txt"), wide.consoleLines.concat(narrow.consoleLines).join("\n"))
+    log(`052 fps=${fps.fps} maxRows=${fps.maxRows} window=${fps.window} jumped=${jumped} overflow=${lay.overflow}`)
+    await wide.page.close()
+    await narrow.page.close()
+  }
+
+  {
+    const wide = await open("designs/073-upload-lanes/dist/index.html", 1280, 800)
+    const buttons = await wide.page.$$("button.primary")
+    for (const button of buttons) await button.click()
+    await new Promise((r) => setTimeout(r, 200))
+    const early = await wide.page.$eval("body", (el) => el.innerText)
+    await new Promise((r) => setTimeout(r, 1400))
+    const later = await wide.page.$eval("body", (el) => el.innerText)
+    await shot(wide.page, "073-1280.png")
+    const lay = await layout(wide.page)
+    const narrow = await open("designs/073-upload-lanes/dist/index.html", 390, 844)
+    await shot(narrow.page, "073-390.png")
+    writeFileSync(resolve(out, "073-console.txt"), wide.consoleLines.concat(narrow.consoleLines, ["EARLY", early, "LATER", later]).join("\n"))
+    log(`073 earlyCancelled=${early.includes("Cancelled")} earlyQueued=${early.includes("Queued")} laterDone=${later.includes("Done")} overflow=${lay.overflow}`)
+    await wide.page.close()
+    await narrow.page.close()
+  }
+
+  {
+    const off = await open("designs/079-launch-page/dist/index.html", 1280, 800, false)
+    const staticText = await off.page.$eval("body", (el) => el.innerText)
+    await shot(off.page, "079-1280-noscript.png")
+    await off.page.close()
+    const wide = await open("designs/079-launch-page/dist/index.html", 1280, 800, true)
+    await new Promise((r) => setTimeout(r, 400))
+    const before = await wide.page.$eval("output", (el) => el.textContent)
+    await wide.page.click("button.primary")
+    await new Promise((r) => setTimeout(r, 200))
+    const after = await wide.page.$eval("output", (el) => el.textContent)
+    const hydration = wide.consoleLines.filter((line) => /hydrat/i.test(line))
+    await shot(wide.page, "079-1280.png")
+    const narrow = await open("designs/079-launch-page/dist/index.html", 390, 844)
+    await shot(narrow.page, "079-390.png")
+    writeFileSync(resolve(out, "079-hydration.txt"), [
+      "static:",
+      staticText,
+      `before=${before} after=${after}`,
+      "hydration lines:",
+      hydration.join("\n") || "(none)",
+      "console:",
+      wide.consoleLines.join("\n")
+    ].join("\n"))
+    writeFileSync(resolve(out, "079-console.txt"), wide.consoleLines.concat(narrow.consoleLines).join("\n"))
+    log(`079 static=${staticText.includes("JavaScript off")} count ${before}->${after} hydrationWarnings=${hydration.length}`)
+    await wide.page.close()
+    await narrow.page.close()
+  }
+
+  {
+    const wide = await open("designs/083-checkout-timeline/dist/index.html", 1280, 900)
+    await wide.page.click("button[aria-label=More]")
+    await wide.page.click("button[aria-label=More]")
+    const frames = wide.page.frames()
+    let inspector = "no-frame"
+    for (const frame of frames) {
+      const opener = await frame.$("[aria-label='Open the Effect UI inspector']").catch(() => null)
+      if (!opener) continue
+      await opener.click()
+      await new Promise((r) => setTimeout(r, 400))
+      const travel = await frame.evaluateHandle(() =>
+        [...document.querySelectorAll("button")].find((button) => button.textContent.includes("Time travel")) ?? null
+      )
+      const travelEl = travel.asElement()
+      if (travelEl) await travelEl.click()
+      const slider = await frame.$("[aria-label='Entry shown on the page']")
+      if (slider) await slider.press("Home")
+      await new Promise((r) => setTimeout(r, 300))
+      const painted = await wide.page.evaluate(() =>
+        [...document.querySelectorAll("[aria-live=polite]")].map((el) => el.textContent)
+      )
+      await wide.page.evaluate(() => document.querySelector("button[aria-label=More]")?.click())
+      const afterLive = await wide.page.evaluate(() =>
+        [...document.querySelectorAll("[aria-live=polite]")].map((el) => el.textContent).join(",")
+      )
+      inspector = `painted=${painted.join(",")} afterLive=${afterLive} diffs=${frame ? "see text" : ""} ` +
+        (await frame.evaluate(() => document.body.innerText.includes("Model") && document.body.innerText.includes("qty")))
+      break
+    }
+    const live = await wide.page.$eval("body", (el) => el.innerText.includes("Place order"))
+    await shot(wide.page, "083-1280.png")
+    const narrow = await open("designs/083-checkout-timeline/dist/index.html", 390, 844)
+    await shot(narrow.page, "083-390.png")
+    writeFileSync(resolve(out, "083-console.txt"), wide.consoleLines.concat(narrow.consoleLines, ["INSPECTOR", inspector]).join("\n"))
+    log(`083 frames=${frames.length} live=${live} inspector=${inspector.slice(0, 180).replaceAll("\n", " ")}`)
+    await wide.page.close()
+    await narrow.page.close()
+  }
+
+  {
+    const wide = await open("designs/087-cart-story/dist/index.html", 1280, 800)
+    await wide.page.click("button.primary")
+    await wide.page.click("button.primary")
+    const text = await wide.page.$eval("body", (el) => el.innerText)
+    await shot(wide.page, "087-1280.png")
+    const narrow = await open("designs/087-cart-story/dist/index.html", 390, 844)
+    await shot(narrow.page, "087-390.png")
+    writeFileSync(resolve(out, "087-console.txt"), wide.consoleLines.concat(narrow.consoleLines).join("\n"))
+    log(`087 textHas2=${text.includes("2 × Sample mug")} overflow check done`)
+    await wide.page.close()
+    await narrow.page.close()
+  }
+
+  {
+    const wide = await open("designs/118-cart-hosts/dist/index.html", 1280, 800)
+    await wide.page.click("[data-action=add-mug]")
+    await wide.page.click("[data-action=add-notebook]")
+    await wide.page.click("[data-action=remove-mug]")
+    const total = await wide.page.$eval("[data-total]", (el) => el.getAttribute("data-total"))
+    const text = await wide.page.$eval("body", (el) => el.innerText)
+    await shot(wide.page, "118-1280.png")
+    const narrow = await open("designs/118-cart-hosts/dist/index.html", 390, 844)
+    await shot(narrow.page, "118-390.png")
+    writeFileSync(resolve(out, "118-console.txt"), wide.consoleLines.concat(narrow.consoleLines).join("\n"))
+    log(`118 total=${total} text=${text.includes("Sample notebook")} `)
+    await wide.page.close()
+    await narrow.page.close()
+  }
+} finally {
+  writeFileSync(resolve(out, "notes.txt"), notes.join("\n"))
+  await browser.close()
+}

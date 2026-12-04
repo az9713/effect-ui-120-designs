@@ -1,0 +1,29 @@
+{
+  "name": "effect-ui-pilot",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "description": "Pilot of 10 Effect UI designs. Independent work, not an official Effect project.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "mkdir -p docs/qa/pilot && vitest run --reporter=json --outputFile=docs/qa/pilot/087-vitest.json",
+    "report": "node scripts/story-report.mjs",
+    "build": "node scripts/build.mjs",
+    "capture": "bun designs/092-task-board/capture.ts && bun designs/118-cart-hosts/capture.ts"
+  },
+  "dependencies": {
+    "@effect/platform-node": "4.2.0",
+    "@effect/ui-devtools": "4.2.0",
+    "@effect/ui-opentui": "4.2.0",
+    "@effect/vitest": "4.2.0",
+    "@opentui/core": "0.9.13",
+    "effect": "4.2.0"
+  },
+  "devDependencies": {
+    "happy-dom": "21.0.4",
+    "typescript": "5.9.3",
+    "vite": "8.4.1",
+    "vite-plugin-singlefile": "2.3.4",
+    "vitest": "5.0.0"
+  }
+}

@@ -1,0 +1,2 @@
+INSPECTOR
+painted=3,1 afterLive=4,1 diffs=see text true
