@@ -80,6 +80,10 @@ export const UploadLanes = Html.component({
   }),
   update: {
     ClickedBurst: ($, { lane }) => {
+      const busy = $.model.lanes.some((row) =>
+        row.lane === lane && row.jobs.some((job) => job.status === "Running" || job.status === "Queued")
+      )
+      if (busy) return $.model
       const jobs = burstJobs(lane)
       const step = $.evolve({ lanes: (lanes) => replace(lanes, lane, jobs) })
       const a = { lane, job: jobs[0]!.job, wait: jobs[0]!.wait }
@@ -123,7 +127,7 @@ export const UploadLanes = Html.component({
     h.main.class("page").children(
       h.p.class("kicker").children("Effect UI · Command modes"),
       h.h1.children("Upload lanes"),
-      h.p.class("muted").children("Same three-file burst. No network: each file is a timer. Switch keeps the latest. Queue runs one at a time."),
+      h.p.class("muted").children("Same three-file burst. No network: each file is a timer. Switch keeps the latest. Queue runs one at a time. A busy lane ignores another burst."),
       h.div.class("lanes").children(
         model.lanes.map((row) =>
           h.section.class("lane").key(row.lane).children(

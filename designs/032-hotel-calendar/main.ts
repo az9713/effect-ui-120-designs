@@ -29,6 +29,15 @@ const Message = UiSchema.TaggedEnum({
 const nightsOf = (start: DateTime.Utc, end: DateTime.Utc) =>
   Math.round((end.epochMilliseconds - start.epochMilliseconds) / 86_400_000)
 
+const spansBlocked = (start: DateTime.Utc, end: DateTime.Utc) => {
+  const nights = nightsOf(start, end)
+  for (let i = 0; i < nights; i++) {
+    const iso = new Date(start.epochMilliseconds + i * 86_400_000).toISOString().slice(0, 10)
+    if (blocked.has(iso)) return true
+  }
+  return false
+}
+
 export const HotelCalendar = Html.component({
   name: "HotelCalendar",
   model: Schema.Struct({
@@ -39,7 +48,8 @@ export const HotelCalendar = Html.component({
 }).make({
   init: () => ({ stay: null, month: day("2026-06-01") }),
   update: {
-    PickedStay: ($, stay) => $.evolve({ stay: { start: stay.start, end: stay.end } }),
+    PickedStay: ($, stay) =>
+      spansBlocked(stay.start, stay.end) ? $.model : $.evolve({ stay: { start: stay.start, end: stay.end } }),
     RequestedMonth: ($, { month }) => $.evolve({ month })
   },
   head: () => [Head.title("Sample Inn")],

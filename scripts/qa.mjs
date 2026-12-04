@@ -215,6 +215,9 @@ try {
     }
     await clickDay("16")
     await clickDay("20")
+    const rejected = await wide.page.$eval("[role=status]", (el) => el.textContent)
+    await clickDay("19")
+    await clickDay("22")
     const summary = await wide.page.$eval("[role=status]", (el) => el.textContent)
     await shot(wide.page, "032-1280.png")
     const lay = await layout(wide.page)
@@ -222,7 +225,7 @@ try {
     await shot(narrow.page, "032-390.png")
     const layN = await layout(narrow.page)
     writeFileSync(resolve(out, "032-console.txt"), wide.consoleLines.concat(narrow.consoleLines).join("\n"))
-    log(`032 probe=${JSON.stringify(probe)} afterArrow=${JSON.stringify(afterArrow)} month=${month} summary=${summary} overflow=${lay.overflow}/${layN.overflow} small=${lay.small.length}`)
+    log(`032 probe=${JSON.stringify(probe)} afterArrow=${JSON.stringify(afterArrow)} month=${month} rejected=${rejected} summary=${summary} overflow=${lay.overflow}/${layN.overflow} small=${lay.small.length}`)
     await wide.page.close()
     await narrow.page.close()
   }
@@ -279,6 +282,9 @@ try {
     for (const button of buttons) await button.click()
     await new Promise((r) => setTimeout(r, 200))
     const early = await wide.page.$eval("body", (el) => el.innerText)
+    const againButtons = await wide.page.$$("button.primary")
+    for (const button of againButtons) await button.click()
+    const again = await wide.page.$eval("body", (el) => el.innerText)
     await new Promise((r) => setTimeout(r, 1400))
     const later = await wide.page.$eval("body", (el) => el.innerText)
     await shot(wide.page, "073-1280.png")
@@ -286,7 +292,7 @@ try {
     const narrow = await open("designs/073-upload-lanes/dist/index.html", 390, 844)
     await shot(narrow.page, "073-390.png")
     writeFileSync(resolve(out, "073-console.txt"), wide.consoleLines.concat(narrow.consoleLines, ["EARLY", early, "LATER", later]).join("\n"))
-    log(`073 earlyCancelled=${early.includes("Cancelled")} earlyQueued=${early.includes("Queued")} laterDone=${later.includes("Done")} overflow=${lay.overflow}`)
+    log(`073 earlyCancelled=${early.includes("Cancelled")} earlyQueued=${early.includes("Queued")} secondIgnored=${again === early} laterDone=${later.includes("Done")} overflow=${lay.overflow}`)
     await wide.page.close()
     await narrow.page.close()
   }

@@ -5,7 +5,7 @@ EFFECT UI · COMMAND MODES
 
 Upload lanes
 
-Same three-file burst. No network: each file is a timer. Switch keeps the latest. Queue runs one at a time.
+Same three-file burst. No network: each file is a timer. Switch keeps the latest. Queue runs one at a time. A busy lane ignores another burst.
 
 concurrent
 
@@ -50,7 +50,7 @@ EFFECT UI · COMMAND MODES
 
 Upload lanes
 
-Same three-file burst. No network: each file is a timer. Switch keeps the latest. Queue runs one at a time.
+Same three-file burst. No network: each file is a timer. Switch keeps the latest. Queue runs one at a time. A busy lane ignores another burst.
 
 concurrent
 
