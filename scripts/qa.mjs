@@ -253,7 +253,8 @@ try {
       const enabled = days.find((el) => el.textContent === "16")
       enabled?.focus()
       return {
-        blockedText: blocked?.textContent ?? null,
+        blockedText: blocked?.textContent?.replace(/\s+/g, " ").trim() ?? null,
+        blockedDescription: blocked?.getAttribute("aria-description") ?? null,
         blockedDisabled: blocked?.disabled ?? null,
         aria: blocked?.getAttribute("aria-disabled") ?? null
       }
@@ -385,6 +386,14 @@ try {
     await wide.page.keyboard.down("Control")
     await wide.page.keyboard.press("a")
     await wide.page.keyboard.up("Control")
+    await wide.page.keyboard.type("100000")
+    await wide.page.keyboard.press("Enter")
+    await new Promise((r) => setTimeout(r, 300))
+    const clamped = await wide.page.evaluate(() => document.body.innerText.includes("Row 99999"))
+    await wide.page.click("input")
+    await wide.page.keyboard.down("Control")
+    await wide.page.keyboard.press("a")
+    await wide.page.keyboard.up("Control")
     await wide.page.keyboard.type("50000")
     await wide.page.click("button.primary")
     await new Promise((r) => setTimeout(r, 300))
@@ -395,9 +404,9 @@ try {
     await narrow.page.waitForSelector("[data-window]")
     const narrowRows = await narrow.page.$eval("[data-window]", (el) => el.getAttribute("data-window"))
     await shot(narrow.page, "052-390.png")
-    writeFileSync(resolve(out, "052-fps.json"), JSON.stringify({ ...fps, entered, jumped, narrowRows }, null, 2))
+    writeFileSync(resolve(out, "052-fps.json"), JSON.stringify({ ...fps, entered, clamped, jumped, narrowRows }, null, 2))
     writeFileSync(resolve(out, "052-console.txt"), wide.consoleLines.concat(narrow.consoleLines).join("\n"))
-    log(`052 fps=${fps.fps} maxRows=${fps.maxRows} window=${fps.window} entered=${entered} jumped=${jumped} overflow=${lay.overflow}`)
+    log(`052 fps=${fps.fps} maxRows=${fps.maxRows} window=${fps.window} entered=${entered} clamped=${clamped} jumped=${jumped} overflow=${lay.overflow}`)
     await wide.page.close()
     await narrow.page.close()
   }

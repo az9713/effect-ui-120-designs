@@ -235,9 +235,12 @@ export const HotelCalendar = Html.component({
                       const button = h.button.class("day").attr("data-iso", iso(date))
                       return month.cell({ element: h.td, date }).children(
                         month.day({
-                          element: blockedNight ? button.attr("data-blocked", "") : button,
+                          element: blockedNight ? button.attr("data-blocked", "").attr("aria-description", "Unavailable night") : button,
                           date
-                        }).children(String(DateTime.getPartUtc(date, "day")))
+                        }).children(
+                          String(DateTime.getPartUtc(date, "day")),
+                          blockedNight ? h.span.class("sr").children(", unavailable night") : ""
+                        )
                       )
                     })
                   )

@@ -45,7 +45,7 @@ export const LogViewer = Html.component({
       h.p.class("kicker").children("Effect UI · VirtualList"),
       h.h1.children("Log viewer"),
       h.p.class("muted").children("100,000 measured rows. Only the window on screen is in the DOM."),
-      h.form.class("toolbar").on("submit", Message.ClickedJump(), { preventDefault: "always" }).children(
+      h.form.class("toolbar").attr("novalidate", "").on("submit", Message.ClickedJump(), { preventDefault: "always" }).children(
         h.label.children(
           "Jump to row",
           h.input
