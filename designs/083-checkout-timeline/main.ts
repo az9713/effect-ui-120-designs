@@ -4,16 +4,28 @@
  * Independent design, not an official Effect design.
  */
 import { DevTools } from "@effect/ui-devtools"
-import { Effect, Layer, Schema } from "effect"
-import { Head, UiSchema } from "effect/ui"
+import { Duration, Effect, Layer, Schema } from "effect"
+import { Command, Component, Head, UiSchema } from "effect/ui"
 import { BrowserHost, Html } from "effect/ui/html"
 
 const Message = UiSchema.TaggedEnum({
-  ChangedQty: { qty: Schema.Number },
+  // Intent, not a value: update reads the current qty, so two quick clicks count twice.
+  ClickedMore: {},
+  ClickedFewer: {},
   EditedCode: { code: Schema.String },
   AppliedCode: {},
+  ClickedPlaceOrder: {},
   PlacedOrder: {}
 })
+
+// A fake order request. It shows in the inspector's Commands tab with its start and its result.
+class PlaceOrder extends Command.Service<PlaceOrder>()("checkout/PlaceOrder", {
+  args: { qty: Schema.Number, discount: Schema.Boolean },
+  success: Message,
+  mode: "switch"
+}) {
+  static readonly layer = this.toLayer(() => Effect.sleep(Duration.millis(600)).pipe(Effect.as(Message.PlacedOrder())))
+}
 
 const price = 24
 
@@ -23,14 +35,16 @@ export const Checkout = Html.component({
     qty: Schema.Number,
     code: Schema.String,
     discount: Schema.Boolean,
+    placing: Schema.Boolean,
     placed: Schema.Boolean,
     codeError: Schema.String
   }),
   message: Message
 }).make({
-  init: () => ({ qty: 1, code: "", discount: false, placed: false, codeError: "" }),
+  init: () => ({ qty: 1, code: "", discount: false, placing: false, placed: false, codeError: "" }),
   update: {
-    ChangedQty: ($, { qty }) => $.evolve({ qty: Math.min(9, Math.max(1, qty)) }),
+    ClickedMore: ($) => $.evolve({ qty: Math.min(9, $.model.qty + 1) }),
+    ClickedFewer: ($) => $.evolve({ qty: Math.max(1, $.model.qty - 1) }),
     EditedCode: ($, { code }) => $.evolve({ code, codeError: "", discount: false }),
     AppliedCode: ($) => {
       const typed = $.model.code.trim()
@@ -38,7 +52,11 @@ export const Checkout = Html.component({
       if (typed === "") return $.evolve({ discount: false, codeError: "Enter a promo code." })
       return $.evolve({ discount: false, codeError: `Code ${typed} isn't valid` })
     },
-    PlacedOrder: ($) => $.evolve({ placed: true })
+    ClickedPlaceOrder: ($) =>
+      $.model.placing
+        ? $.model
+        : $.evolve({ placing: true, placed: false }).run(PlaceOrder.make({ qty: $.model.qty, discount: $.model.discount })),
+    PlacedOrder: ($) => $.evolve({ placing: false, placed: true })
   },
   head: () => [Head.title("Checkout")],
   view: (h, model) => {
@@ -52,9 +70,9 @@ export const Checkout = Html.component({
           h.p.class("muted").children("This checkout fills the column. From 1024px the inspector sits beside it. Below that it sits under the order, in the page, and does not cover these controls."),
           h.div.class("controls").children(
             h.div.class("row").children(
-              h.button.attr("aria-label", "Fewer").on("click", Message.ChangedQty({ qty: model.qty - 1 })).children("−"),
+              h.button.attr("aria-label", "Fewer").on("click", Message.ClickedFewer()).children("−"),
               h.span.attr("aria-live", "polite").children(String(model.qty)),
-              h.button.attr("aria-label", "More").on("click", Message.ChangedQty({ qty: model.qty + 1 })).children("+")
+              h.button.attr("aria-label", "More").on("click", Message.ClickedMore()).children("+")
             ),
             h.div.class("code").children(
               h.label.attr("for", "promo-code").children("Promo code"),
@@ -73,18 +91,18 @@ export const Checkout = Html.component({
                 : h.p.class("error").attr("id", "promo-error").attr("role", "alert").children(model.codeError)
             ),
             h.p.class("total").children(`Total $${total.toFixed(2)}`),
-            h.button.class("primary").on("click", Message.PlacedOrder()).children("Place order")
+            h.button.class("primary").disabled(model.placing).on("click", Message.ClickedPlaceOrder()).children(model.placing ? "Placing order…" : "Place order")
           )
         ),
         h.aside.class("card").children(
           h.h2.children("Order"),
           h.p.children(model.discount ? "Sample code applied." : "No code applied."),
-          h.p.attr("role", "status").children(model.placed ? "Order recorded." : "Not placed.")
+          h.p.attr("role", "status").children(model.placing ? "Sending order…" : model.placed ? "Order recorded." : "Not placed.")
         )
       )
     )
   }
-})
+}).pipe(Component.provide(PlaceOrder.layer))
 
 const inspectorDark = `
 :root {
@@ -138,9 +156,9 @@ const dockInspector = () => {
       for (const button of doc.querySelectorAll("button.row-button")) {
         const parts: Array<string> = []
         const walk = (node: Node) => {
+          // Keep the spaces between text nodes: "PlaceOrder" + " " + "ended" must not become "PlaceOrderended".
           if (node.nodeType === 3) {
-            const text = node.textContent?.trim() ?? ""
-            if (text !== "") parts.push(text)
+            parts.push(node.textContent ?? "")
             return
           }
           if (node.nodeType === 1 && (node as Element).getAttribute("aria-hidden") === "true") return
