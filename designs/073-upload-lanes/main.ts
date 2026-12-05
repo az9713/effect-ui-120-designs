@@ -23,7 +23,8 @@ const Lane = Schema.Struct({ lane: LaneName, jobs: Schema.Array(Job) })
 const Message = UiSchema.TaggedEnum({
   ClickedBurst: { lane: LaneName },
   ClickedCancel: { lane: LaneName },
-  FinishedJob: { lane: LaneName, job: Schema.Number }
+  FinishedJob: { lane: LaneName, job: Schema.Number },
+  Advanced: { lane: LaneName, job: Schema.Number }
 })
 
 const args = { lane: Schema.String, job: Schema.Number, wait: Schema.Number }
@@ -47,6 +48,17 @@ class QueueJob extends Command.Service<QueueJob>()("lanes/QueueJob", {
 }) {
   static readonly layer = this.toLayer(body)
 }
+class SwitchAdvance extends Command.Service<SwitchAdvance>()("lanes/SwitchAdvance", {
+  args: { lane: Schema.String, job: Schema.Number },
+  success: Message,
+  mode: "concurrent"
+}) {
+  static readonly layer = this.toLayer(({ lane, job }) =>
+    Effect.sleep(Duration.millis(280)).pipe(
+      Effect.as(Message.Advanced({ lane: lane as LaneName, job }))
+    )
+  )
+}
 
 const commandFor = (lane: LaneName) =>
   lane === "concurrent" ? ConcurrentJob : lane === "switch" ? SwitchJob : QueueJob
@@ -56,11 +68,7 @@ const burstJobs = (lane: LaneName): Array<Job> =>
     job,
     name: `Sample file ${job + 1}`,
     wait: 400 + job * 350,
-    status: (lane === "switch" && job < 2
-      ? "Cancelled"
-      : lane === "queue" && job > 0
-      ? "Queued"
-      : "Running") as Status
+    status: ((lane === "queue" || lane === "switch") && job > 0 ? "Queued" : "Running") as Status
   }))
 
 const replace = (lanes: ReadonlyArray<typeof Lane.Type>, lane: LaneName, jobs: ReadonlyArray<Job>) =>
@@ -90,8 +98,21 @@ export const UploadLanes = Html.component({
       const b = { lane, job: jobs[1]!.job, wait: jobs[1]!.wait }
       const c = { lane, job: jobs[2]!.job, wait: jobs[2]!.wait }
       if (lane === "concurrent") return step.run(ConcurrentJob.make(a), ConcurrentJob.make(b), ConcurrentJob.make(c))
-      if (lane === "switch") return step.run(SwitchJob.make(a), SwitchJob.make(b), SwitchJob.make(c))
+      if (lane === "switch") return step.run(SwitchJob.make(a), SwitchAdvance.make({ lane, job: 1 }))
       return step.run(QueueJob.make(a), QueueJob.make(b), QueueJob.make(c))
+    },
+    Advanced: ($, { lane, job }) => {
+      const row = $.model.lanes.find((item) => item.lane === lane)
+      const current = row?.jobs.find((item) => item.job === job)
+      if (row === undefined || current === undefined) return $.model
+      const jobs = row.jobs.map((item) => {
+        if (item.job === job) return { ...item, status: "Running" as const }
+        if (item.status === "Running") return { ...item, status: "Cancelled" as const }
+        return item
+      })
+      const step = $.evolve({ lanes: (lanes) => replace(lanes, lane, jobs) })
+        .run(SwitchJob.make({ lane, job, wait: current.wait }))
+      return job < 2 ? step.run(SwitchAdvance.make({ lane, job: job + 1 })) : step
     },
     ClickedCancel: ($, { lane }) =>
       $.evolve({
@@ -103,7 +124,7 @@ export const UploadLanes = Html.component({
               job.status === "Done" ? job : { ...job, status: "Cancelled" as const }
             )
           )
-      }).run(Command.interrupt(commandFor(lane), { lane })),
+      }).run(Command.interrupt(commandFor(lane), { lane }), Command.interrupt(SwitchAdvance)),
     FinishedJob: ($, { lane, job }) =>
       $.evolve({
         lanes: (lanes) =>
@@ -127,17 +148,34 @@ export const UploadLanes = Html.component({
     h.main.class("page").children(
       h.p.class("kicker").children("Effect UI · Command modes"),
       h.h1.children("Upload lanes"),
-      h.p.class("muted").children("Same three-file burst. No network: each file is a timer. Switch keeps the latest. Queue runs one at a time. A busy lane ignores another burst."),
+      h.p.class("muted").children("Three sample files, three ways. Nothing is uploaded. A busy lane will not start another burst."),
       h.div.class("lanes").children(
-        model.lanes.map((row) =>
-          h.section.class("lane").key(row.lane).children(
-            h.h2.children(row.lane),
-            h.p.class("muted").children(
-              h.isRunning(commandFor(row.lane), { lane: row.lane }) ? "Lane busy" : "Lane idle"
-            ),
+        model.lanes.map((row) => {
+          const copy = row.lane === "concurrent"
+            ? ["Concurrent", "Concurrent – all three at once."]
+            : row.lane === "switch"
+              ? ["Switch", "Switch – a new file replaces the one that is running."]
+              : ["Queue", "Queue – one file at a time, in order."]
+          const busy = row.jobs.some((job) => job.status === "Running" || job.status === "Queued")
+          const done = row.jobs.filter((job) => job.status === "Done").length
+          const cancelled = row.jobs.filter((job) => job.status === "Cancelled").length
+          const settled = row.jobs.length > 0 && !busy
+          const summary = settled
+            ? cancelled > 0 && done > 0
+              ? `${cancelled} cancelled, ${done} done`
+              : done > 0
+                ? `${done} done`
+                : `${cancelled} cancelled`
+            : busy
+              ? "Lane busy"
+              : "Lane idle"
+          return h.section.class("lane").key(row.lane).children(
+            h.h2.children(copy[0]),
+            h.p.class("muted").children(copy[1]),
+            h.p.attr("role", "status").children(summary),
             h.div.class("actions").children(
-              h.button.class("primary").on("click", Message.ClickedBurst({ lane: row.lane })).children("Run burst"),
-              h.button.on("click", Message.ClickedCancel({ lane: row.lane })).children("Cancel")
+              h.button.class("primary").disabled(busy).on("click", Message.ClickedBurst({ lane: row.lane })).children("Run burst"),
+              h.button.disabled(!busy).on("click", Message.ClickedCancel({ lane: row.lane })).children("Cancel")
             ),
             h.ul.children(
               row.jobs.map((job) =>
@@ -148,10 +186,10 @@ export const UploadLanes = Html.component({
               )
             )
           )
-        )
+        })
       )
     )
-}).pipe(Component.provide(Layer.mergeAll(ConcurrentJob.layer, SwitchJob.layer, QueueJob.layer)))
+}).pipe(Component.provide(Layer.mergeAll(ConcurrentJob.layer, SwitchJob.layer, QueueJob.layer, SwitchAdvance.layer)))
 
 const root = document.getElementById("root")
 if (root) Layer.launch(BrowserHost.mount(UploadLanes, {}, root)).pipe(Effect.runFork)

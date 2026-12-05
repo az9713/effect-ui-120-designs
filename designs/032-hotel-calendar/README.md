@@ -12,4 +12,4 @@ npm run build
 
 Open `designs/032-hotel-calendar/dist/index.html`.
 
-Rough agent time: 18 minutes. Line count: 290, from `wc -l` of the `.ts` and `.css` files in this folder, excluding `dist/`, `*.cases.ts`, `*.test.ts`, and `capture.ts`.
+Rough agent time: 18 minutes. Line count: 316, from `wc -l` of the `.ts` and `.css` files in this folder, excluding `dist/`, `*.cases.ts`, `*.test.ts`, and `capture.ts`.

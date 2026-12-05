@@ -4,27 +4,65 @@
 @import "../tokens.css";
 @import "../base.css";
 .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.card { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; background: var(--panel); }
+.card { width: 100%; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; background: var(--panel); }
+.controls { display: flex; flex-direction: column; gap: 8px; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.code { display: flex; flex-direction: column; gap: 4px; }
+.code label { font-weight: 600; }
+.hint { margin: 0; color: var(--muted); }
+.error { margin: 0; color: var(--danger); }
 .total { font-size: 28px; margin: 8px 0; }
-@media (min-width: 900px) {
-  .layout { grid-template-columns: minmax(0, 1.2fr) minmax(240px, 0.8fr); }
+.page { max-width: none; }
+html { scroll-padding-bottom: 24px; }
+/* Below 1024 the inspector is a bottom sheet in normal flow. From 1024 it
+   shares the page with the checkout, which fills the left column. */
+iframe[data-effect-ui-devtools] {
+  color-scheme: dark !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius) !important;
+  background: #1c1c1f !important;
+  overflow: auto !important;
+  z-index: 1 !important;
+  box-shadow: none !important;
 }
-/* The inspector is the library panel, about 920×560, floating from a corner.
-   Do not set its width or height. At 1280 the checkout stays in the left
-   strip beside that panel. At 390 the page pads by that panel's height so
-   the checkout can scroll into the band above it. */
-@media (min-width: 1280px) {
-  .page { max-width: 336px; margin: 12px 0 12px 12px; }
-  .layout { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 1023px) {
+  iframe[data-effect-ui-devtools] {
+    position: static !important;
+    inset: auto !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 45vh !important;
+    min-height: 240px !important;
+    margin: 16px 0 0 !important;
+    transform: none !important;
+  }
+  html { scroll-padding-bottom: 45vh; }
 }
-@media (max-width: 500px) {
-  .page { padding: 8px 8px calc(min(560px, 100vh - 24px) + 16px); }
-  h1 { font-size: 22px; margin-bottom: 4px; }
-  .card { display: flex; flex-direction: column; gap: 6px; padding: 8px; }
-  .card h2, .card p { margin: 0; }
-  .controls { display: flex; flex-direction: column; gap: 6px; }
-  .controls .row { flex-wrap: nowrap; }
-  .controls input { width: auto; flex: 1 1 auto; min-width: 0; }
-  .total { font-size: 20px; margin: 0; }
+@media (min-width: 1024px) {
+  body {
+    display: grid;
+    grid-template-columns: minmax(320px, 1fr) minmax(460px, 1.15fr);
+    gap: 16px;
+    align-items: start;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 12px 16px 24px;
+  }
+  #root { min-width: 0; }
+  .page { margin: 0; padding: 0; }
+  iframe[data-effect-ui-devtools] {
+    position: sticky !important;
+    top: 12px !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    width: 100% !important;
+    height: min(70vh, 640px) !important;
+    margin: 0 !important;
+    transform: none !important;
+  }
 }

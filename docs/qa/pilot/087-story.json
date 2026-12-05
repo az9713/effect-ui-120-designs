@@ -1,0 +1,56 @@
+[
+  {
+    "step": "Initial state",
+    "lines": [],
+    "notice": "",
+    "receipt": "",
+    "total": 0
+  },
+  {
+    "step": "Added mug",
+    "lines": [
+      "1 × Sample mug"
+    ],
+    "notice": "",
+    "receipt": "",
+    "total": 12
+  },
+  {
+    "step": "Added mug",
+    "lines": [
+      "2 × Sample mug"
+    ],
+    "notice": "",
+    "receipt": "",
+    "total": 24
+  },
+  {
+    "step": "Added notebook",
+    "lines": [
+      "2 × Sample mug",
+      "1 × Sample notebook"
+    ],
+    "notice": "",
+    "receipt": "",
+    "total": 32
+  },
+  {
+    "step": "ClickedPlace",
+    "lines": [
+      "2 × Sample mug",
+      "1 × Sample notebook"
+    ],
+    "notice": "Placing order.",
+    "receipt": "",
+    "total": 32,
+    "command": "PlaceOrder { qty: 3 } is pending. The test resolves it by hand."
+  },
+  {
+    "step": "Resolved PlaceOrder by hand",
+    "lines": [],
+    "notice": "",
+    "receipt": "Order placed: 2 × Sample mug, 1 × Sample notebook, total $32.00",
+    "total": 0,
+    "command": "PlaceOrder resolved with Placed"
+  }
+]

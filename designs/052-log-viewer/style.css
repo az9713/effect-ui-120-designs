@@ -10,3 +10,5 @@
 .row { padding: 8px 12px; border-bottom: 1px solid var(--line); }
 .row p { margin: 4px 0 0; color: var(--muted); }
 .meta { font: 13px var(--mono); }
+.hint { color: var(--muted); margin: 0 0 8px; }
+.error { color: var(--danger); margin: 0 0 8px; }

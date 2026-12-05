@@ -4,7 +4,42 @@
 @import "../tokens.css";
 @import "../base.css";
 .field { max-width: 440px; }
-.popup { margin-top: 4px; }
+.combo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
+  row-gap: 4px;
+  align-items: center;
+}
+.combo > :first-child { grid-column: 1 / -1; grid-row: 1; }
+.combo [data-combobox-group] { display: contents; }
+.combo input { grid-column: 1; grid-row: 2; width: 100%; }
+#clear-country { grid-column: 2; grid-row: 2; }
+.combo [data-combobox-positioner] {
+  grid-column: 1;
+  grid-row: 3;
+  position: relative !important;
+  left: 0 !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 8px 0 0 !important;
+  padding: 0 !important;
+  transform: none !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius);
+  background: var(--panel) !important;
+  box-sizing: border-box;
+}
+.combo [data-combobox-positioner] [role="listbox"],
+.combo [data-combobox-positioner] [data-popup] {
+  border: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+}
 .list { max-height: min(50vh, 320px); overflow: auto; }
 .option { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 8px; }
 .option[data-highlighted], .option[aria-selected="true"] { background: #2a3118; }
@@ -15,4 +50,5 @@
 .f3 { background: linear-gradient(#1d4e89 50%, #efe6d2 50%); }
 .f4 { background: linear-gradient(90deg, #d6f25c 50%, #243024 50%); }
 .f5 { background: linear-gradient(#8c3a3a 40%, #f0d48a 40% 70%, #1d4e89 70%); }
-.empty { min-height: 44px; padding: 10px; color: var(--muted); }
+.empty:empty { display: none; }
+.empty:not(:empty) { min-height: 44px; padding: 10px; color: var(--muted); }

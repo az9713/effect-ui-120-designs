@@ -7,6 +7,7 @@ import { Effect, Layer } from "effect"
 import { HtmlHydrate } from "effect/ui/html"
 import { LaunchPage } from "./Launch.ts"
 
+document.documentElement.classList.add("is-live")
 const root = document.getElementById("root")
 const stateNode = document.getElementById("state")
 if (root && stateNode?.textContent) {

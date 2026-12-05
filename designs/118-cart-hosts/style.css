@@ -5,3 +5,5 @@
 @import "../base.css";
 .row { display: flex; gap: 8px; flex-wrap: wrap; }
 ul { padding-left: 1.2em; }
+.card { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; background: var(--panel); margin-bottom: 12px; }
+.empty { color: var(--muted); }

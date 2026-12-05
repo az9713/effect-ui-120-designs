@@ -19,8 +19,14 @@ export const Message = UiSchema.TaggedEnum({
   Added: { sku: Schema.String },
   Removed: { sku: Schema.String },
   ClickedPlace: {},
-  Placed: { qty: Schema.Number }
+  Placed: { qty: Schema.Number },
+  ClickedNew: {}
 })
+
+const money = (value: number) => `$${value.toFixed(2)}`
+
+export const receiptOf = (lines: ReadonlyArray<Line>) =>
+  `Order placed: ${lines.map((line) => `${line.qty} × ${line.name}`).join(", ")}, total ${money(totalOf(lines))}`
 
 const catalog: Record<string, { name: string; price: number }> = {
   mug: { name: "Sample mug", price: 12 },
@@ -50,11 +56,12 @@ export const Cart = Html.component({
   name: "Cart",
   model: Schema.Struct({
     lines: Schema.Array(Line),
-    notice: Schema.String
+    notice: Schema.String,
+    receipt: Schema.String
   }),
   message: Message
 }).make({
-  init: () => ({ lines: [], notice: "" }),
+  init: () => ({ lines: [], notice: "", receipt: "" }),
   update: {
     Added: ($, { sku }) => {
       const item = catalog[sku]
@@ -62,35 +69,55 @@ export const Cart = Html.component({
       const lines = $.model.lines.some((line) => line.sku === sku)
         ? withSku($.model.lines, sku, (line) => ({ ...line, qty: line.qty + 1 }))
         : [...$.model.lines, { sku, name: item.name, qty: 1, price: item.price }]
-      return $.evolve({ lines, notice: "" })
+      return $.evolve({ lines, notice: "", receipt: "" })
     },
     Removed: ($, { sku }) =>
       $.evolve({
         lines: withSku($.model.lines, sku, (line) => line.qty > 1 ? { ...line, qty: line.qty - 1 } : undefined),
-        notice: ""
+        notice: "",
+        receipt: ""
       }),
     ClickedPlace: ($) =>
       qtyOf($.model.lines) === 0
-        ? $.evolve({ notice: "Cart is empty." })
+        ? $.evolve({ notice: "Your cart is empty." })
         : $.evolve({ notice: "Placing order." }).run(PlaceOrder.make({ qty: qtyOf($.model.lines) })),
-    Placed: ($, { qty }) => $.evolve({ lines: [], notice: `Placed ${qty}.` })
+    Placed: ($) => $.evolve({
+      receipt: receiptOf($.model.lines),
+      lines: [],
+      notice: ""
+    }),
+    ClickedNew: ($) => $.evolve({ lines: [], notice: "", receipt: "" })
   },
-  view: (h, model) =>
-    h.main.class("page").children(
+  view: (h, model) => {
+    const hasMug = model.lines.some((line) => line.sku === "mug")
+    const empty = model.lines.length === 0
+    return h.main.class("page").children(
       h.p.class("kicker").children("Effect UI · Story"),
       h.h1.children("Cart"),
-      h.p.class("muted").children("Story tests send these messages and resolve Place order by hand."),
-      h.ul.children(
-        model.lines.map((line) =>
-          h.li.key(line.sku).children(`${line.qty} × ${line.name}`)
-        )
+      h.p.class("muted").children("Add a mug or a notebook, then place the order."),
+      model.receipt === ""
+        ? null
+        : h.section.class("card").children(
+          h.h2.children("Order placed"),
+          h.p.children(model.receipt),
+          h.button.on("click", Message.ClickedNew()).children("Start a new order")
+        ),
+      empty && model.receipt === ""
+        ? h.p.class("empty").children("Your cart is empty.")
+        : h.ul.children(
+          model.lines.map((line) =>
+            h.li.key(line.sku).children(`${line.qty} × ${line.name}`)
+          )
+        ),
+      h.p.attr("role", "status").children(
+        model.notice !== "" ? model.notice : `Total ${money(totalOf(model.lines))}`
       ),
-      h.p.attr("role", "status").children(model.notice === "" ? `Total ${totalOf(model.lines)}` : model.notice),
       h.div.class("row").children(
-        h.button.class("primary").on("click", Message.Added({ sku: "mug" })).children("Add mug"),
+        h.button.on("click", Message.Added({ sku: "mug" })).children("Add mug"),
         h.button.on("click", Message.Added({ sku: "notebook" })).children("Add notebook"),
-        h.button.on("click", Message.Removed({ sku: "mug" })).children("Remove mug"),
-        h.button.on("click", Message.ClickedPlace()).children("Place order")
+        h.button.disabled(!hasMug).on("click", Message.Removed({ sku: "mug" })).children("Remove mug"),
+        h.button.class("primary").disabled(empty).on("click", Message.ClickedPlace()).children("Place order")
       )
     )
+  }
 }).pipe(Component.provide(PlaceOrder.layer))

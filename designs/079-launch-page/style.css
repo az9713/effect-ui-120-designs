@@ -3,5 +3,19 @@
    Independent design, not an official Effect design. */
 @import "../tokens.css";
 @import "../base.css";
-.output { font-size: 64px; line-height: 1; margin: 12px 0; }
+.count-label { margin: 0 0 4px; }
+.output { display: block; font-size: 64px; line-height: 1.15; margin: 0 0 16px; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.live-only { display: none; }
+html.is-live .live-only { display: flex; }
+.live-cue { display: none; margin-left: 8px; }
+html.is-live .live-cue {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 12px/1.4 var(--mono);
+  vertical-align: middle;
+}
+.noscript { margin: 16px; }

@@ -4,7 +4,7 @@
 @import "../tokens.css";
 @import "../base.css";
 .portal { position: fixed; inset: 0; z-index: 20; }
-.backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.55); }
+.backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 0; }
 .popup {
   position: relative;
   z-index: 1;
@@ -32,18 +32,26 @@
   margin: 0 !important;
   transform: none !important;
 }
-[data-combobox-positioner] {
+.popup [data-combobox-positioner] {
   flex: 0 1 auto;
   min-height: 0;
+  margin-top: 8px !important;
   overflow: visible;
-  background: var(--panel);
+  background: transparent;
 }
 .list {
   margin: 0;
   background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   max-height: min(50vh, 320px);
   overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--muted) var(--panel);
 }
+.list::-webkit-scrollbar { width: 10px; }
+.list::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 4px; }
+.count { margin: 0; font: 13px var(--mono); color: var(--muted); }
 .option { display: flex; align-items: center; min-height: 44px; padding: 8px 10px; }
 .option[data-highlighted] { background: #2a3118; }
 .empty { padding: 12px; color: var(--muted); }

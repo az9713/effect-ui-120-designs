@@ -26,20 +26,12 @@ const Stay = Schema.Struct({ start: Schema.DateTimeUtc, end: Schema.DateTimeUtc 
 
 const Message = UiSchema.TaggedEnum({
   PickedStay: Stay.fields,
-  RequestedMonth: { month: Schema.DateTimeUtc }
+  RequestedMonth: { month: Schema.DateTimeUtc },
+  Cleared: {}
 })
 
 const nightsOf = (start: DateTime.Utc, end: DateTime.Utc) =>
   Math.round((end.epochMilliseconds - start.epochMilliseconds) / DAY)
-
-const spansBlocked = (start: DateTime.Utc, end: DateTime.Utc) => {
-  const nights = nightsOf(start, end)
-  for (let i = 0; i < nights; i++) {
-    const night = new Date(start.epochMilliseconds + i * DAY).toISOString().slice(0, 10)
-    if (blocked.has(night)) return true
-  }
-  return false
-}
 
 const stamp = (ms: number) => new Date(ms).toISOString().slice(0, 10)
 const parse = (value: string) => Date.parse(`${value}T00:00:00Z`)
@@ -88,78 +80,109 @@ const nextAvailable = (from: string, key: string, shift: boolean) => {
   return walk(landed, dir) ?? from
 }
 
-let focusTicket = 0
-let chasing = false
-let pending = false
-let logical: string | null = null
-let origin: string | null = null
-let navTimer: ReturnType<typeof setTimeout> | undefined
-const stopChase = () => {
-  focusTicket++
-  pending = false
-  logical = null
-  origin = null
-  clearTimeout(navTimer)
+const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+const human = (date: DateTime.Utc) => {
+  const utc = new Date(date.epochMilliseconds)
+  return `${weekdays[utc.getUTCDay()]} ${utc.getUTCDate()} ${months[utc.getUTCMonth()]}`
 }
-const focusIso = (target: string, hops = 0, ticket = hops === 0 ? ++focusTicket : focusTicket) => {
-  if (ticket !== focusTicket) return
-  const button = document.querySelector(`button.day[data-iso="${target}"]:not([data-outside-month])`)
-  if (button instanceof HTMLButtonElement && !button.disabled) {
-    button.focus()
-    pending = false
-    origin = target
+const shortDate = (value: string) => {
+  const utc = new Date(parse(value))
+  return `${utc.getUTCDate()} ${months[utc.getUTCMonth()]}`
+}
+const blockedNightIn = (start: DateTime.Utc, end: DateTime.Utc) => {
+  const nights = nightsOf(start, end)
+  for (let i = 0; i < nights; i++) {
+    const night = stamp(start.epochMilliseconds + i * DAY)
+    if (blocked.has(night)) return night
+  }
+  return null
+}
+
+let logical: string | null = null
+let syncing = false
+let navTimer: ReturnType<typeof setTimeout> | undefined
+const dayButton = (iso: string) => {
+  const button = document.querySelector(`button.day[data-iso="${iso}"]:not([data-outside-month])`)
+  return button instanceof HTMLButtonElement && !button.disabled ? button : null
+}
+const moveDom = (hops = 0) => {
+  const goal = logical
+  if (goal === null) {
+    syncing = false
     return
   }
-  if (hops > 8) {
-    pending = false
+  const button = dayButton(goal)
+  if (button) {
+    if (logical !== goal) {
+      moveDom(0)
+      return
+    }
+    button.focus()
+    if (logical !== goal) {
+      moveDom(0)
+      return
+    }
+    syncing = false
+    return
+  }
+  if (hops > 12) {
+    syncing = false
     return
   }
   const shown = document.querySelector("button.day[data-iso]:not([data-outside-month])")?.getAttribute("data-iso") ?? ""
-  const label = target.slice(0, 7) > shown.slice(0, 7) ? "Next month" : "Previous month"
+  const label = goal.slice(0, 7) > shown.slice(0, 7) ? "Next month" : "Previous month"
   const nav = document.querySelector(`[aria-label="${label}"]`)
   if (!(nav instanceof HTMLButtonElement) || nav.disabled) {
-    pending = false
+    syncing = false
     return
   }
-  chasing = true
   nav.click()
-  chasing = false
-  setTimeout(() => focusIso(target, hops + 1, ticket), 40)
+  navTimer = setTimeout(() => moveDom(hops + 1), 0)
 }
-const scheduleFocus = (iso: string) => {
-  logical = iso
-  const button = document.querySelector(`button.day[data-iso="${iso}"]:not([data-outside-month])`)
-  if (button instanceof HTMLButtonElement && !button.disabled) {
-    clearTimeout(navTimer)
-    focusTicket++
-    pending = false
-    origin = iso
-    button.focus()
-    return
-  }
-  pending = true
-  const ticket = ++focusTicket
+const scheduleMove = () => {
+  if (syncing) return
+  syncing = true
   clearTimeout(navTimer)
-  navTimer = setTimeout(() => focusIso(iso, 0, ticket), 0)
+  navTimer = setTimeout(() => moveDom(0), 0)
 }
 
 const gridKeys = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"])
 
 if (typeof document !== "undefined") {
-  document.addEventListener("pointerdown", () => { if (!chasing) stopChase() }, true)
+  document.addEventListener("pointerdown", (event) => {
+    if (syncing) return
+    const target = event.target
+    if (!(target instanceof HTMLElement)) return
+    const day = target.closest("button.day")
+    logical = day instanceof HTMLElement ? day.getAttribute("data-iso") : null
+  }, true)
+  document.addEventListener("focusin", (event) => {
+    if (syncing) return
+    const target = event.target
+    if (target instanceof HTMLElement && target.matches("button.day")) logical = target.getAttribute("data-iso")
+  }, true)
   document.addEventListener("keydown", (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey || !gridKeys.has(event.key)) return
     const target = event.target
     if (!(target instanceof HTMLElement) || !target.matches("button.day")) return
     const fromDom = target.getAttribute("data-iso")
-    if (fromDom === null) return
-    const burst = pending && logical !== null && fromDom === origin
-    const from = burst && logical !== null ? logical : fromDom
-    if (!burst) origin = fromDom
+    const from = logical ?? fromDom
+    if (from === null) return
     event.preventDefault()
+    event.stopPropagation()
     event.stopImmediatePropagation()
-    scheduleFocus(nextAvailable(from, event.key, event.shiftKey))
+    logical = nextAvailable(from, event.key, event.shiftKey)
+    scheduleMove()
   }, true)
+  document.addEventListener("click", (event) => {
+    const target = event.target
+    if (!(target instanceof HTMLElement) || target.id !== "clear-dates") return
+    const day = document.querySelector("button.day")
+    if (day instanceof HTMLElement) {
+      day.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
+    }
+  })
 }
 
 export const HotelCalendar = Html.component({
@@ -174,30 +197,29 @@ export const HotelCalendar = Html.component({
   init: () => ({ stay: null, month: day("2026-06-01"), notice: "" }),
   update: {
     PickedStay: ($, stay) => {
+      const night = blockedNightIn(stay.start, stay.end)
       const notice = nightsOf(stay.start, stay.end) <= 0
         ? "Check-out must be after check-in."
-        : spansBlocked(stay.start, stay.end)
-          ? "That stay includes an unavailable night."
+        : night !== null
+          ? `That stay includes an unavailable night (${shortDate(night)}).`
           : ""
       return notice === ""
         ? $.evolve({ stay: { start: stay.start, end: stay.end }, notice: "" })
         : $.evolve({ notice })
     },
-    RequestedMonth: ($, { month }) => $.evolve({ month })
+    RequestedMonth: ($, { month }) => $.evolve({ month }),
+    Cleared: ($) => $.evolve({ stay: null, notice: "" })
   },
   head: () => [Head.title("Sample Inn")],
   view: (h, model) => {
     const nights = model.stay === null ? 0 : nightsOf(model.stay.start, model.stay.end)
-    const summary = model.notice !== ""
-      ? model.notice
-      : model.stay === null
-        ? "Choose a check-in day, then a check-out day."
-        : `${nights} night${nights === 1 ? "" : "s"} · ${iso(model.stay.start)} to ${iso(model.stay.end)}`
+    const kept = model.stay === null
+      ? "Choose a check-in day, then a check-out day."
+      : `${nights} night${nights === 1 ? "" : "s"} · ${human(model.stay.start)} – ${human(model.stay.end)}`
     return h.main.class("page").children(
       h.p.class("kicker").children("Effect UI · RangeCalendar"),
       h.h1.children("Sample Inn"),
       h.p.class("muted").children("Book between 1 Jun 2026 and 31 Aug 2026. Struck days are unavailable and skipped by the arrow keys."),
-      h.p.class("summary").attr("role", "status").attr("aria-live", "polite").children(summary),
       RangeCalendar(h, {
         props: {
           value: model.stay,
@@ -213,11 +235,23 @@ export const HotelCalendar = Html.component({
         },
         view: (calendar) => {
           const [month] = calendar.months
+          const anchor = calendar.anchor
+          const blockedCheckIn = anchor !== null && blocked.has(iso(anchor))
+          const summary = anchor === null
+            ? kept
+            : blockedCheckIn
+              ? `${human(anchor)} is an unavailable night. Choose another check-in.`
+              : `Check-in ${human(anchor)}. Now choose check-out.`
+          const error = anchor === null ? model.notice : ""
           return calendar.root(h.div).children(
+            h.div.class("status-slot").children(
+              h.p.class(blockedCheckIn ? "error" : "summary").attr("role", "status").attr("aria-live", "polite").children(summary),
+              error === "" ? null : h.p.class("error").attr("role", "alert").children(error)
+            ),
             h.div.class("nav").children(
-              calendar.previous(h.button.attr("aria-label", "Previous month")).children("Prev"),
+              calendar.previous(h.button.attr("aria-label", "Previous month")).children("Previous month"),
               month.heading(h.h2).children(month.title),
-              calendar.next(h.button.attr("aria-label", "Next month")).children("Next")
+              calendar.next(h.button.attr("aria-label", "Next month")).children("Next month")
             ),
             month.grid(h.table.class("grid")).children(
               h.thead.children(
@@ -237,10 +271,7 @@ export const HotelCalendar = Html.component({
                         month.day({
                           element: blockedNight ? button.attr("data-blocked", "").attr("aria-description", "Unavailable night") : button,
                           date
-                        }).children(
-                          String(DateTime.getPartUtc(date, "day")),
-                          blockedNight ? h.span.class("sr").children(", unavailable night") : ""
-                        )
+                        }).children(String(DateTime.getPartUtc(date, "day")))
                       )
                     })
                   )
@@ -249,7 +280,8 @@ export const HotelCalendar = Html.component({
             )
           )
         }
-      })
+      }),
+      h.button.attr("type", "button").attr("id", "clear-dates").on("click", Message.Cleared()).children("Clear dates")
     )
   }
 })
