@@ -9,6 +9,8 @@ import { BrowserHost, Html } from "effect/ui/html"
 import { VirtualList, VirtualListScrollTarget } from "effect/ui/kit"
 
 const COUNT = 100_000
+const LAST = COUNT - 1
+const fmt = (value: number) => value.toLocaleString("en-US")
 
 const Message = UiSchema.TaggedEnum({
   EditedJump: { text: Schema.String },
@@ -27,16 +29,27 @@ export const LogViewer = Html.component({
   model: Schema.Struct({
     text: Schema.String,
     index: Schema.Number,
-    token: Schema.Number
+    token: Schema.Number,
+    notice: Schema.String
   }),
   message: Message
 }).make({
-  init: () => ({ text: "0", index: 0, token: 0 }),
+  init: () => ({ text: "0", index: 0, token: 0, notice: "" }),
   update: {
-    EditedJump: ($, { text }) => $.evolve({ text }),
+    EditedJump: ($, { text }) => $.evolve({ text, notice: "" }),
     ClickedJump: ($) => {
-      const index = Math.min(COUNT - 1, Math.max(0, Number.parseInt($.model.text, 10) || 0))
-      return $.evolve({ index, token: (token) => token + 1 })
+      const raw = $.model.text.trim()
+      if (!/^-?\d+$/.test(raw)) {
+        return $.evolve({ notice: `${raw === "" ? "Enter a row number" : `${raw} is not a whole row number`}. Enter 0 to ${fmt(LAST)}.` })
+      }
+      const parsed = Number.parseInt(raw, 10)
+      const jump = (index: number, notice: string) =>
+        $.evolve({ text: String(index), index, notice, token: (token) => token + 1 })
+      if (parsed < 0) return jump(0, `Showing row 0, the first row. Enter 0 to ${fmt(LAST)}.`)
+      if (parsed > LAST) {
+        return jump(LAST, `Row ${fmt(parsed)} doesn't exist. Showing row ${fmt(LAST)}, the last row. Enter 0 to ${fmt(LAST)}.`)
+      }
+      return jump(parsed, "")
     }
   },
   head: () => [Head.title("Log viewer")],
@@ -49,16 +62,19 @@ export const LogViewer = Html.component({
         h.label.children(
           "Jump to row",
           h.input
-            .attr("type", "number")
-            .attr("min", "0")
-            .attr("max", String(COUNT - 1))
+            .attr("type", "text")
             .attr("inputmode", "numeric")
+            .attr("autocomplete", "off")
             .attr("aria-label", "Row number")
             .value(model.text)
             .on("input", ({ value }) => Message.EditedJump({ text: value }))
         ),
         h.button.class("primary").attr("type", "submit").children("Jump")
       ),
+      h.p.class("hint").children(`Enter 0 to ${fmt(LAST)}.`),
+      model.notice === ""
+        ? null
+        : h.p.class("error").attr("role", "alert").children(model.notice),
       VirtualList(h, {
         props: {
           count: COUNT,
@@ -78,7 +94,9 @@ export const LogViewer = Html.component({
         view: (virtualList) =>
           h.div.children(
             h.p.class("meta").attr("data-window", String(virtualList.items.length)).children(
-              `Window ${virtualList.items.length} of ${COUNT} rows`
+              virtualList.items.length === 0
+                ? `Showing rows 0–0 of ${fmt(COUNT)}`
+                : `Showing rows ${fmt(virtualList.items[0] ?? 0)}–${fmt(virtualList.items[virtualList.items.length - 1] ?? 0)} of ${fmt(COUNT)}`
             ),
             virtualList.viewport(h.div.class("scroller")).children(
               virtualList.list(h.ul.class("rows")).children(

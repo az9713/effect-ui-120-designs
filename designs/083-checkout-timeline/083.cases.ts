@@ -8,7 +8,7 @@ import { Checkout } from "./main.ts"
 
 export const CheckoutCases = Case.make(Checkout, {
   start: {},
-  quantity: { model: { qty: 3, code: "", discount: false, placed: false } },
-  discounted: { model: { qty: 2, code: "SAMPLE", discount: true, placed: false } },
-  placed: { model: { qty: 2, code: "SAMPLE", discount: true, placed: true } }
+  quantity: { model: { qty: 3, code: "", discount: false, placed: false, codeError: "" } },
+  discounted: { model: { qty: 2, code: "SAMPLE", discount: true, placed: false, codeError: "" } },
+  placed: { model: { qty: 2, code: "SAMPLE", discount: true, placed: true, codeError: "" } }
 })

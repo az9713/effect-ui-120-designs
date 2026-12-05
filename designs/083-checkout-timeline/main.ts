@@ -23,15 +23,21 @@ export const Checkout = Html.component({
     qty: Schema.Number,
     code: Schema.String,
     discount: Schema.Boolean,
-    placed: Schema.Boolean
+    placed: Schema.Boolean,
+    codeError: Schema.String
   }),
   message: Message
 }).make({
-  init: () => ({ qty: 1, code: "", discount: false, placed: false }),
+  init: () => ({ qty: 1, code: "", discount: false, placed: false, codeError: "" }),
   update: {
     ChangedQty: ($, { qty }) => $.evolve({ qty: Math.min(9, Math.max(1, qty)) }),
-    EditedCode: ($, { code }) => $.evolve({ code }),
-    AppliedCode: ($) => $.evolve({ discount: $.model.code.trim().toUpperCase() === "SAMPLE" }),
+    EditedCode: ($, { code }) => $.evolve({ code, codeError: "", discount: false }),
+    AppliedCode: ($) => {
+      const typed = $.model.code.trim()
+      if (typed.toUpperCase() === "SAMPLE") return $.evolve({ discount: true, codeError: "" })
+      if (typed === "") return $.evolve({ discount: false, codeError: "Enter a promo code." })
+      return $.evolve({ discount: false, codeError: `Code ${typed} isn't valid` })
+    },
     PlacedOrder: ($) => $.evolve({ placed: true })
   },
   head: () => [Head.title("Checkout")],
@@ -43,21 +49,29 @@ export const Checkout = Html.component({
       h.div.class("layout").children(
         h.section.class("card").children(
           h.h2.children("Sample mug"),
-          h.p.class("muted").children("Each button sends a message. The inspector floats at its own size, to the right of this checkout on a wide window. Every row shows a Model diff. During time travel the live app runs hidden; Resume restores it."),
+          h.p.class("muted").children("This checkout fills the column. From 1024px the inspector sits beside it. Below that it sits under the order, in the page, and does not cover these controls."),
           h.div.class("controls").children(
             h.div.class("row").children(
               h.button.attr("aria-label", "Fewer").on("click", Message.ChangedQty({ qty: model.qty - 1 })).children("−"),
               h.span.attr("aria-live", "polite").children(String(model.qty)),
               h.button.attr("aria-label", "More").on("click", Message.ChangedQty({ qty: model.qty + 1 })).children("+")
             ),
-            h.div.class("row").children(
-              h.input
-                .attr("aria-label", "Sample code")
-                .value(model.code)
-                .on("input", ({ value }) => Message.EditedCode({ code: value })),
-              h.button.on("click", Message.AppliedCode()).children("Apply")
+            h.div.class("code").children(
+              h.label.attr("for", "promo-code").children("Promo code"),
+              h.p.class("hint").attr("id", "promo-hint").children("Try SAMPLE"),
+              h.div.class("row").children(
+                h.input
+                  .attr("id", "promo-code")
+                  .attr("aria-describedby", model.codeError === "" ? "promo-hint" : "promo-hint promo-error")
+                  .value(model.code)
+                  .on("input", ({ value }) => Message.EditedCode({ code: value })),
+                h.button.on("click", Message.AppliedCode()).children("Apply")
+              ),
+              model.codeError === ""
+                ? null
+                : h.p.class("error").attr("id", "promo-error").attr("role", "alert").children(model.codeError)
             ),
-            h.p.class("total").children(`Total ${total.toFixed(2)}`),
+            h.p.class("total").children(`Total $${total.toFixed(2)}`),
             h.button.class("primary").on("click", Message.PlacedOrder()).children("Place order")
           )
         ),
@@ -71,21 +85,67 @@ export const Checkout = Html.component({
   }
 })
 
-const fitInspector = () => {
+const inspectorDark = `
+:root {
+  color-scheme: dark !important;
+  --bg: #1c1c1f !important; --ink: #ededef !important; --muted: #a1a1aa !important; --faint: #92929b !important;
+  --line: #2b2b30 !important; --sel: #28282d !important; --bad: #f2766b !important; --open: #e0b04f !important;
+  --cmd: #b392f0 !important; --focus: #8ea2ff !important; --sunk: #17171a !important; --str: #9ecbff !important; --num: #79b8ff !important;
+}
+html, body, #root { height: 100%; background: #1c1c1f !important; color: #ededef !important; }
+#root { width: 100% !important; max-width: 100% !important; }
+.panel {
+  width: 100% !important; max-width: 100% !important; height: 100% !important; max-height: 100% !important; min-width: 0 !important;
+  grid-template-rows: auto minmax(0, 1fr) !important;
+}
+.panel.pausing { grid-template-rows: auto auto minmax(0, 1fr) !important; }
+.bar { flex-wrap: wrap; height: auto; row-gap: 4px; }
+.headline { white-space: nowrap; }
+`
+const dockInspector = () => {
   const frame = document.querySelector("iframe[data-effect-ui-devtools]")
   if (!(frame instanceof HTMLIFrameElement)) return
+  if (frame.dataset.pilotDocked !== "yes") {
+    try {
+      if (frame.matches(":popover-open")) frame.hidePopover()
+    } catch { /* already closed */ }
+    frame.showPopover = () => undefined
+    frame.hidePopover = () => undefined
+    frame.removeAttribute("popover")
+    frame.dataset.pilotDocked = "yes"
+  }
   const doc = frame.contentDocument
-  if (doc === null || doc.getElementById("pilot-inspector-fit") !== null) return
-  const style = doc.createElement("style")
-  style.id = "pilot-inspector-fit"
-  style.textContent = "@media (max-width: 500px) { .panel { grid-template-rows: auto minmax(0, 1fr); } .panel.pausing { grid-template-rows: auto auto minmax(0, 1fr); } .bar { flex-wrap: wrap; height: auto; row-gap: 4px; } }"
-  doc.head.appendChild(style)
+  if (doc !== null && doc.getElementById("pilot-inspector-fit") === null && doc.head) {
+    const style = doc.createElement("style")
+    style.id = "pilot-inspector-fit"
+    style.textContent = inspectorDark
+    doc.head.appendChild(style)
+    doc.documentElement.style.colorScheme = "dark"
+  }
+  if (doc !== null && doc.body) {
+    const nameTheLauncher = () => {
+      doc.documentElement.lang = "en"
+      doc.title = "Effect UI inspector"
+      const launcher = doc.querySelector(".launcher")
+      if (launcher === null) return
+      const countNode = launcher.querySelector(".launcher-count")
+      if (countNode !== null && countNode.getAttribute("aria-hidden") !== "true") countNode.setAttribute("aria-hidden", "true")
+      const count = countNode?.textContent?.trim() ?? ""
+      const name = count === "" ? "Open the Effect UI inspector" : `Open the Effect UI inspector, ${count}`
+      if (launcher.getAttribute("aria-label") !== name) launcher.setAttribute("aria-label", name)
+    }
+    nameTheLauncher()
+    if (doc.body.dataset.pilotNamed !== "yes") {
+      doc.body.dataset.pilotNamed = "yes"
+      new MutationObserver(nameTheLauncher).observe(doc.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-label"] })
+    }
+  }
 }
 
 if (typeof document !== "undefined") {
   const started = Date.now()
   const tick = () => {
-    fitInspector()
+    dockInspector()
     if (Date.now() - started < 2000) setTimeout(tick, 50)
   }
   tick()

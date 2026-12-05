@@ -4,6 +4,10 @@
 @import "../tokens.css";
 @import "../base.css";
 .nav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.nav button { white-space: nowrap; }
+.status-slot { min-height: 6.5em; }
+.summary { font: 16px var(--mono); margin: 0 0 4px; }
+.error { color: var(--danger); font: 16px var(--mono); margin: 0; }
 .grid { border-collapse: separate; border-spacing: 4px; width: 100%; max-width: 420px; }
 .grid th { font: 12px var(--mono); color: var(--muted); font-weight: 600; }
 .grid td { padding: 0; }
@@ -11,16 +15,6 @@
 .day[data-selected], .day[data-in-range] { background: #2a3118; }
 .day[data-range-start], .day[data-range-end] { background: var(--accent); color: var(--accent-ink); }
 .day[data-unavailable], .day[data-blocked] { color: var(--danger); text-decoration: line-through; }
-.sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
+.day[data-outside-month] { opacity: 0.45; }
 .day:disabled { color: #6e6a60; }
-.summary { font: 16px var(--mono); }
+#clear-dates { margin-top: 8px; }

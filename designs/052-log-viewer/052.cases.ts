@@ -8,7 +8,7 @@ import { LogViewer } from "./main.ts"
 
 export const LogCases = Case.make(LogViewer, {
   start: {},
-  typed: { model: { text: "50000", index: 0, token: 0 } },
-  jumped: { model: { text: "50000", index: 50000, token: 1 } },
-  end: { model: { text: "99999", index: 99999, token: 2 } }
+  typed: { model: { text: "50000", index: 0, token: 0, notice: "" } },
+  jumped: { model: { text: "50000", index: 50000, token: 1, notice: "" } },
+  end: { model: { text: "99999", index: 99999, token: 2, notice: "" } }
 })

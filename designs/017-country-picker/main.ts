@@ -24,7 +24,7 @@ export const countries = sides.flatMap((side, s) =>
 
 const Message = UiSchema.TaggedEnum({
   RequestedOpen: {},
-  RequestedClose: {},
+  RequestedClose: { reason: Schema.String },
   Picked: { code: Schema.String },
   Edited: { text: Schema.String, reason: Schema.String }
 })
@@ -43,14 +43,29 @@ export const CountryPicker = Html.component({
   init: () => ({ open: false, code: "", text: "" }),
   update: {
     RequestedOpen: ($) => $.evolve({ open: true }),
-    RequestedClose: ($) => $.evolve({ open: false }),
-    Picked: ($, { code }) => $.evolve({ code, open: false }),
-    Edited: ($, { text, reason }) =>
-      reason === "escape-key" || reason === "input-clear"
-        ? $.evolve({ open: false })
-        : reason === "clear-press"
-          ? $.evolve({ text: "", code: "", open: false })
-          : $.evolve({ text, open: true })
+    RequestedClose: ($, { reason }) => {
+      const restore = reason === "escape-key" || reason === "focus-out" || reason === "outside-press"
+      return restore && $.model.code !== ""
+        ? $.evolve({ text: labelOf($.model.code), open: false })
+        : $.evolve({ open: false })
+    },
+    Picked: ($, { code }) => $.evolve({ code, text: labelOf(code), open: false }),
+    Edited: ($, { text, reason }) => {
+      if (reason === "clear-press") return $.evolve({ text: "", code: "", open: false })
+      if (reason === "escape-key") {
+        return $.model.code === ""
+          ? $.evolve({ open: false })
+          : $.evolve({ text: labelOf($.model.code), open: false })
+      }
+      if (reason === "input-clear") return $.evolve({ open: false })
+      if (reason === "focus-out") {
+        return $.model.code === ""
+          ? $.evolve({ open: false })
+          : $.evolve({ text: labelOf($.model.code), open: false })
+      }
+      if (reason === "input-change") return $.evolve({ text, open: true })
+      return $.model
+    }
   },
   head: () => [Head.title("Shipping country")],
   view: (h, model) =>
@@ -68,24 +83,34 @@ export const CountryPicker = Html.component({
             items: countries,
             filter: "contains",
             autoHighlight: true,
+            topLayer: false,
             id: "country"
           },
           onEmit: {
             RequestedOpen: () => Message.RequestedOpen(),
-            RequestedClose: () => Message.RequestedClose(),
+            RequestedClose: ({ reason }) => Message.RequestedClose({ reason }),
             Picked: ({ value }) => Message.Picked({ code: typeof value === "string" ? value : "" }),
             RequestedInputValue: ({ inputValue, reason }) => Message.Edited({ text: inputValue, reason }),
             Highlighted: () => undefined,
             Settled: () => undefined
           },
           view: (combobox) =>
-            h.div.children(
+            h.div.class("combo").on("focusout", ({ within }) =>
+              within || !model.open ? undefined : Message.RequestedClose({ reason: "focus-out" })
+            ).children(
               combobox.label(h.div).children("Country"),
               combobox.inputGroup(h.div).children(
-                combobox.input(h.input.attr("aria-label", "Filter countries")),
-                h.button.attr("type", "button").attr("id", "clear-country").on("click", () =>
-                  Message.Edited({ text: "", reason: "clear-press" })
-                ).children("Clear")
+                combobox.input(
+                  h.input
+                    .attr("aria-label", "Filter countries")
+                    .attr("placeholder", "Type a country")
+                    .on("focusout", () => (model.open ? Message.RequestedClose({ reason: "focus-out" }) : undefined))
+                ),
+                model.text === ""
+                  ? null
+                  : h.button.attr("type", "button").attr("id", "clear-country").on("click", () =>
+                    Message.Edited({ text: "", reason: "clear-press" })
+                  ).children("Clear")
               ),
               combobox.positioner(h.div.class("popup")).children(
                 combobox.popup(h.div).children(

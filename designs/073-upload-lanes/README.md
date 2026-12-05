@@ -12,4 +12,4 @@ npm run build
 
 Open `designs/073-upload-lanes/dist/index.html`.
 
-Rough agent time: 18 minutes. Line count: 180, from `wc -l` of the `.ts` and `.css` files in this folder, excluding `dist/`, `*.cases.ts`, `*.test.ts`, and `capture.ts`.
+Rough agent time: 18 minutes. Line count: 218, from `wc -l` of the `.ts` and `.css` files in this folder, excluding `dist/`, `*.cases.ts`, `*.test.ts`, and `capture.ts`.

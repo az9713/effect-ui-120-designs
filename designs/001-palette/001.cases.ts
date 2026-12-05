@@ -8,8 +8,8 @@ import { Palette } from "./main.ts"
 
 export const PaletteCases = Case.make(Palette, {
   closed: {},
-  open: { model: { open: true, query: "", last: "" } },
-  filtered: { model: { open: true, query: "zoom", last: "" } },
-  empty: { model: { open: true, query: "zzzz", last: "" } },
-  ran: { model: { open: false, query: "", last: "Toggle grid" } }
+  open: { model: { open: true, query: "", last: "", zoom: 100 } },
+  filtered: { model: { open: true, query: "zoom", last: "", zoom: 100 } },
+  empty: { model: { open: true, query: "zzzz", last: "", zoom: 100 } },
+  ran: { model: { open: false, query: "", last: "Toggle grid ran.", zoom: 100 } }
 })
