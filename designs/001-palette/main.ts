@@ -178,3 +178,6 @@ const root = document.getElementById("root")
 if (root) {
   Layer.launch(BrowserHost.mount(Palette, {}, root)).pipe(Effect.runFork)
 }
+
+// PR lesson 3: a type error on purpose. This PR is closed, never merged.
+export const lessonThree: number = "blocked on purpose"
