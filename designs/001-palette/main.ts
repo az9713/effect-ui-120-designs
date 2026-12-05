@@ -178,6 +178,3 @@ const root = document.getElementById("root")
 if (root) {
   Layer.launch(BrowserHost.mount(Palette, {}, root)).pipe(Effect.runFork)
 }
-
-// PR lesson 2: a type error on purpose. The next commit removes it.
-export const lessonTwo: number = "red on purpose"
