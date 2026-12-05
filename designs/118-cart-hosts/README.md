@@ -15,4 +15,4 @@ bun designs/118-cart-hosts/capture.ts
 
 The web page is `designs/118-cart-hosts/dist/index.html`. The terminal needs Bun 1.3.14 or newer. `npm run terminals` launches the terminal entry headless and exits.
 
-Rough agent time: 15 minutes. TypeScript and CSS in this folder: 269 lines, not counting the library or the built file.
+Rough agent time: 15 minutes. Line count: 164, from `wc -l` of the `.ts` and `.css` files in this folder, excluding `dist/`, `*.cases.ts`, `*.test.ts`, and `capture.ts`.

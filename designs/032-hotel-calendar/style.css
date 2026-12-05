@@ -10,6 +10,6 @@
 .day { width: 44px; min-width: 44px; padding: 0; }
 .day[data-selected], .day[data-in-range] { background: #2a3118; }
 .day[data-range-start], .day[data-range-end] { background: var(--accent); color: var(--accent-ink); }
-.day[data-unavailable] { color: var(--danger); text-decoration: line-through; }
+.day[data-unavailable], .day[data-blocked] { color: var(--danger); text-decoration: line-through; }
 .day:disabled { color: #6e6a60; }
 .summary { font: 16px var(--mono); }

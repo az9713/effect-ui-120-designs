@@ -110,7 +110,7 @@ export const Palette = Html.component({
                     Settled: () => undefined
                   },
                   view: (autocomplete) =>
-                    h.div.children(
+                    h.div.class("finder").children(
                       autocomplete.inputGroup(h.div).children(
                         dialog.initialFocus(
                           autocomplete.input(h.input.attr("aria-label", "Filter actions"))

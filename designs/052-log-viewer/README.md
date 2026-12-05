@@ -12,4 +12,4 @@ npm run build
 
 Open `designs/052-log-viewer/dist/index.html`.
 
-Rough agent time: 12 minutes. TypeScript and CSS in this folder: 129 lines, not counting the library or the built file.
+Rough agent time: 12 minutes. Line count: 121, from `wc -l` of the `.ts` and `.css` files in this folder, excluding `dist/`, `*.cases.ts`, `*.test.ts`, and `capture.ts`.

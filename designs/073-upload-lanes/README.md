@@ -12,4 +12,4 @@ npm run build
 
 Open `designs/073-upload-lanes/dist/index.html`.
 
-Rough agent time: 18 minutes. TypeScript and CSS in this folder: 219 lines, not counting the library or the built file.
+Rough agent time: 18 minutes. Line count: 180, from `wc -l` of the `.ts` and `.css` files in this folder, excluding `dist/`, `*.cases.ts`, `*.test.ts`, and `capture.ts`.

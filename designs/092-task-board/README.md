@@ -13,4 +13,4 @@ bun designs/092-task-board/capture.ts
 
 `capture.ts` writes `player.html` from frames at 80×24 and 120×40. `npm run terminals` launches this entry headless and exits.
 
-Rough agent time: 18 minutes. TypeScript in this folder: 190 lines, not counting the library.
+Rough agent time: 18 minutes. Line count: 90, from `wc -l` of the `.ts` and `.css` files in this folder, excluding `dist/`, `*.cases.ts`, `*.test.ts`, and `capture.ts`.

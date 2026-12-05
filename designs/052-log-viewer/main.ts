@@ -45,7 +45,7 @@ export const LogViewer = Html.component({
       h.p.class("kicker").children("Effect UI · VirtualList"),
       h.h1.children("Log viewer"),
       h.p.class("muted").children("100,000 measured rows. Only the window on screen is in the DOM."),
-      h.div.class("toolbar").children(
+      h.form.class("toolbar").on("submit", Message.ClickedJump(), { preventDefault: "always" }).children(
         h.label.children(
           "Jump to row",
           h.input
@@ -57,7 +57,7 @@ export const LogViewer = Html.component({
             .value(model.text)
             .on("input", ({ value }) => Message.EditedJump({ text: value }))
         ),
-        h.button.class("primary").on("click", Message.ClickedJump()).children("Jump")
+        h.button.class("primary").attr("type", "submit").children("Jump")
       ),
       VirtualList(h, {
         props: {

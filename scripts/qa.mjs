@@ -58,6 +58,48 @@ async function shot(page, name) {
   await page.screenshot({ path: resolve(out, name), fullPage: false })
 }
 
+async function paletteBoxes(page) {
+  return page.evaluate(() => {
+    const rect = (el) => {
+      if (!el) return null
+      const r = el.getBoundingClientRect()
+      return {
+        x: Math.round(r.x),
+        y: Math.round(r.y),
+        r: Math.round(r.right),
+        b: Math.round(r.bottom),
+        w: Math.round(r.width),
+        h: Math.round(r.height)
+      }
+    }
+    const dialog = document.querySelector("[role=dialog]")
+    const list = document.querySelector("[role=listbox]")
+    const input = document.querySelector("[aria-label='Filter actions']")
+    const close = [...document.querySelectorAll("[role=dialog] button")].find((el) => el.textContent?.trim() === "Close") ?? null
+    const d = rect(dialog)
+    const l = rect(list)
+    const i = rect(input)
+    const c = rect(close)
+    const inside = (a, b) => a && b && a.x >= b.x - 1 && a.y >= b.y - 1 && a.r <= b.r + 1 && a.b <= b.b + 1
+    const overlaps = (a, b) => Boolean(a && b && a.w > 0 && b.w > 0 && a.x < b.r && a.r > b.x && a.y < b.b && a.b > b.y)
+    return {
+      dialog: d,
+      list: l,
+      input: i,
+      close: c,
+      listInside: inside(l, d),
+      closeInside: inside(c, d),
+      listUnderInput: Boolean(l && i && l.y >= i.b - 1),
+      listFullWidth: Boolean(l && d && l.w >= d.w - 40),
+      closeOverlapsInput: overlaps(c, i),
+      listOverlapsInput: overlaps(l, i),
+      listOverlapsClose: overlaps(l, c),
+      listBg: list ? getComputedStyle(list).backgroundColor : "",
+      cardBg: dialog ? getComputedStyle(dialog).backgroundColor : ""
+    }
+  })
+}
+
 async function layout(page) {
   return page.evaluate(() => {
     const doc = document.documentElement
@@ -133,20 +175,28 @@ try {
       }))
       await wide.page.keyboard.press("Tab")
     }
+    const boxes = await paletteBoxes(wide.page)
+    await shot(wide.page, "001-1280.png")
+    const lay = await layout(wide.page)
     await wide.page.keyboard.press("Escape")
     await new Promise((r) => setTimeout(r, 150))
     const after = await wide.page.evaluate(() => document.activeElement?.id || document.activeElement?.textContent || "")
-    await shot(wide.page, "001-1280.png")
-    const lay = await layout(wide.page)
     const narrow = await open("designs/001-palette/dist/index.html", 390, 844)
     await narrow.page.keyboard.down("Control")
     await narrow.page.keyboard.press("k")
     await narrow.page.keyboard.up("Control")
     await narrow.page.waitForSelector(".popup", { timeout: 3000 })
+    const boxesN = await paletteBoxes(narrow.page)
     await shot(narrow.page, "001-390.png")
     const layN = await layout(narrow.page)
-    writeFileSync(resolve(out, "001-console.txt"), [...wide.consoleLines, ...narrow.consoleLines, `external ${wide.external.length + narrow.external.length}`].join("\n"))
-    log(`001 empty=${empty} ran=${ran} focusAfterEnter=${focus} focusAfterEsc=${after} trap=${JSON.stringify(trap)} overflow=${lay.overflow}/${layN.overflow} contrast=${JSON.stringify(lay.contrast)} small=${lay.small.length}`)
+    writeFileSync(resolve(out, "001-console.txt"), [
+      ...wide.consoleLines,
+      ...narrow.consoleLines,
+      `external ${wide.external.length + narrow.external.length}`,
+      `boxes1280 ${JSON.stringify(boxes)}`,
+      `boxes390 ${JSON.stringify(boxesN)}`
+    ].join("\n"))
+    log(`001 empty=${empty} ran=${ran} focusAfterEnter=${focus} focusAfterEsc=${after} trap=${JSON.stringify(trap)} boxes1280=${JSON.stringify(boxes)} boxes390=${JSON.stringify(boxesN)} overflow=${lay.overflow}/${layN.overflow} contrast=${JSON.stringify(lay.contrast)} small=${lay.small.length}`)
     await wide.page.close()
     await narrow.page.close()
   }
@@ -162,6 +212,13 @@ try {
       list: getComputedStyle(document.querySelector(".popup")).display !== "none",
       text: document.querySelector("[role=combobox]")?.value ?? ""
     }))
+    await wide.page.evaluate(() => {
+      const button = [...document.querySelectorAll("button")].find((el) => el.textContent?.trim() === "Clear")
+      if (button) button.id = "clear-country"
+    })
+    await wide.page.click("#clear-country")
+    await new Promise((r) => setTimeout(r, 80))
+    const cleared = await wide.page.evaluate(() => document.querySelector("[role=combobox]")?.value ?? "")
     const roles = await wide.page.evaluate(() => ({
       combobox: document.querySelector("[role=combobox]")?.getAttribute("role"),
       listbox: document.querySelector("[role=listbox]")?.getAttribute("role") ?? null,
@@ -183,7 +240,7 @@ try {
     await shot(narrow.page, "017-390.png")
     const layN = await layout(narrow.page)
     writeFileSync(resolve(out, "017-console.txt"), [...wide.consoleLines, ...narrow.consoleLines].join("\n"))
-    log(`017 none=${none} escClosed=${esc.list === false} escText=${JSON.stringify(esc.text)} roles=${JSON.stringify(roles)} selected=${selected} overflow=${lay.overflow}/${layN.overflow} small=${lay.small.length + layN.small.length}`)
+    log(`017 none=${none} escClosed=${esc.list === false} escText=${JSON.stringify(esc.text)} cleared=${JSON.stringify(cleared)} roles=${JSON.stringify(roles)} selected=${selected} overflow=${lay.overflow}/${layN.overflow} small=${lay.small.length + layN.small.length}`)
     await wide.page.close()
     await narrow.page.close()
   }
@@ -192,7 +249,7 @@ try {
     const wide = await open("designs/032-hotel-calendar/dist/index.html", 1280, 800)
     const probe = await wide.page.evaluate(() => {
       const days = [...document.querySelectorAll("button.day")]
-      const blocked = days.find((el) => el.getAttribute("aria-disabled") === "true" || el.disabled)
+      const blocked = days.find((el) => el.hasAttribute("data-blocked"))
       const enabled = days.find((el) => el.textContent === "16")
       enabled?.focus()
       return {
@@ -237,6 +294,23 @@ try {
     await new Promise((r) => setTimeout(r, 160))
     const from2 = await focused()
     await showJune()
+    await focusInMonth("2026-06-15")
+    await wide.page.evaluate(() => {
+      const day = document.querySelector("button.day[data-iso='2026-06-15']:not([data-outside-month])")
+      for (const key of ["PageDown", "PageDown", "PageUp"]) {
+        day?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }))
+      }
+    })
+    await new Promise((r) => setTimeout(r, 500))
+    const burst = await focused()
+    await showJune()
+    await focusInMonth("2026-06-15")
+    for (const key of ["PageDown", "PageDown", "PageUp"]) {
+      await wide.page.keyboard.press(key)
+      await new Promise((r) => setTimeout(r, 180))
+    }
+    const spaced = await focused()
+    await showJune()
     await focusInMonth("2026-06-16")
     await wide.page.keyboard.press("PageDown")
     await new Promise((r) => setTimeout(r, 160))
@@ -260,13 +334,16 @@ try {
     await clickDay("8")
     await clickDay("8")
     const zero = await wide.page.$eval("[role=status]", (el) => el.textContent)
+    await clickDay("16")
+    await clickDay("18")
+    const checkoutOnBlocked = await wide.page.$eval("[role=status]", (el) => el.textContent)
     await shot(wide.page, "032-1280.png")
     const lay = await layout(wide.page)
     const narrow = await open("designs/032-hotel-calendar/dist/index.html", 390, 844)
     await shot(narrow.page, "032-390.png")
     const layN = await layout(narrow.page)
     writeFileSync(resolve(out, "032-console.txt"), wide.consoleLines.concat(narrow.consoleLines).join("\n"))
-    log(`032 probe=${JSON.stringify(probe)} afterArrow=${JSON.stringify(afterArrow)} from25=${from25} from30=${JSON.stringify(from30)} from2=${JSON.stringify(from2)} month=${month} rejected=${rejected} summary=${summary} zero=${zero} overflow=${lay.overflow}/${layN.overflow} small=${lay.small.length}`)
+    log(`032 probe=${JSON.stringify(probe)} afterArrow=${JSON.stringify(afterArrow)} from25=${from25} from30=${JSON.stringify(from30)} from2=${JSON.stringify(from2)} burst=${JSON.stringify(burst)} spaced=${JSON.stringify(spaced)} month=${month} rejected=${rejected} summary=${summary} zero=${zero} checkoutOnBlocked=${JSON.stringify(checkoutOnBlocked)} overflow=${lay.overflow}/${layN.overflow} small=${lay.small.length}`)
     await wide.page.close()
     await narrow.page.close()
   }
@@ -300,6 +377,14 @@ try {
     await wide.page.keyboard.down("Control")
     await wide.page.keyboard.press("a")
     await wide.page.keyboard.up("Control")
+    await wide.page.keyboard.type("100")
+    await wide.page.keyboard.press("Enter")
+    await new Promise((r) => setTimeout(r, 300))
+    const entered = await wide.page.evaluate(() => document.body.innerText.includes("Row 100"))
+    await wide.page.click("input")
+    await wide.page.keyboard.down("Control")
+    await wide.page.keyboard.press("a")
+    await wide.page.keyboard.up("Control")
     await wide.page.keyboard.type("50000")
     await wide.page.click("button.primary")
     await new Promise((r) => setTimeout(r, 300))
@@ -310,9 +395,9 @@ try {
     await narrow.page.waitForSelector("[data-window]")
     const narrowRows = await narrow.page.$eval("[data-window]", (el) => el.getAttribute("data-window"))
     await shot(narrow.page, "052-390.png")
-    writeFileSync(resolve(out, "052-fps.json"), JSON.stringify({ ...fps, jumped, narrowRows }, null, 2))
+    writeFileSync(resolve(out, "052-fps.json"), JSON.stringify({ ...fps, entered, jumped, narrowRows }, null, 2))
     writeFileSync(resolve(out, "052-console.txt"), wide.consoleLines.concat(narrow.consoleLines).join("\n"))
-    log(`052 fps=${fps.fps} maxRows=${fps.maxRows} window=${fps.window} jumped=${jumped} overflow=${lay.overflow}`)
+    log(`052 fps=${fps.fps} maxRows=${fps.maxRows} window=${fps.window} entered=${entered} jumped=${jumped} overflow=${lay.overflow}`)
     await wide.page.close()
     await narrow.page.close()
   }
@@ -435,12 +520,46 @@ try {
     await shot(wide.page, "083-1280.png")
     const narrow = await open("designs/083-checkout-timeline/dist/index.html", 390, 844)
     const narrowInspect = await inspect(narrow.page)
+    const narrowOrder = await narrow.page.evaluate(() =>
+      [...document.querySelectorAll(".card")].map((card) =>
+        [...card.children].map((el) => ({
+          tag: el.tagName,
+          text: (el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 28),
+          y: Math.round(el.getBoundingClientRect().top)
+        }))
+      )
+    )
     await shot(narrow.page, "083-390.png")
+    await narrow.page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await new Promise((r) => setTimeout(r, 100))
+    await shot(narrow.page, "083-390-bottom.png")
+    const narrowScroll = await narrow.page.evaluate(() => {
+      const host = document.querySelector("iframe[data-effect-ui-devtools]")
+      const fr = host ? host.getBoundingClientRect() : null
+      const bits = [...document.querySelectorAll(".card h2, .card p, .card button, .card input")].map((el) => {
+        const r = el.getBoundingClientRect()
+        const text = (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 32)
+        return {
+          text,
+          top: Math.round(r.top),
+          bottom: Math.round(r.bottom),
+          above: fr ? r.height > 0 && r.bottom <= fr.top + 1 : false
+        }
+      })
+      return {
+        scroll: Math.round(window.scrollY),
+        panelTop: fr ? Math.round(fr.top) : null,
+        panelH: fr ? Math.round(fr.height) : null,
+        bits
+      }
+    })
     writeFileSync(resolve(out, "083-console.txt"), wide.consoleLines.concat(narrow.consoleLines, [
       "WIDE", JSON.stringify(wideInspect),
-      "NARROW", JSON.stringify(narrowInspect)
+      "NARROW", JSON.stringify(narrowInspect),
+      "ORDER", JSON.stringify(narrowOrder),
+      "SCROLL", JSON.stringify(narrowScroll)
     ]).join("\n"))
-    log(`083 wide=${JSON.stringify(wideInspect)} narrow=${JSON.stringify(narrowInspect)}`)
+    log(`083 wide=${JSON.stringify(wideInspect)} narrow=${JSON.stringify(narrowInspect)} order=${JSON.stringify(narrowOrder)} scroll=${JSON.stringify(narrowScroll)}`)
     await wide.page.close()
     await narrow.page.close()
   }

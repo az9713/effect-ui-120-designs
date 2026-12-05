@@ -12,20 +12,19 @@
 }
 /* The inspector is the library panel, about 920×560, floating from a corner.
    Do not set its width or height. At 1280 the checkout stays in the left
-   strip beside that panel. At 390 the controls sit in the band above it. */
+   strip beside that panel. At 390 the page pads by that panel's height so
+   the checkout can scroll into the band above it. */
 @media (min-width: 1280px) {
   .page { max-width: 336px; margin: 12px 0 12px 12px; }
   .layout { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 500px) {
-  .page { padding: 8px 8px 0; }
+  .page { padding: 8px 8px calc(min(560px, 100vh - 24px) + 16px); }
   h1 { font-size: 22px; margin-bottom: 4px; }
   .card { display: flex; flex-direction: column; gap: 6px; padding: 8px; }
   .card h2, .card p { margin: 0; }
-  .card h2 { order: 2; }
-  .controls { display: flex; flex-direction: column; gap: 6px; order: 1; }
+  .controls { display: flex; flex-direction: column; gap: 6px; }
   .controls .row { flex-wrap: nowrap; }
   .controls input { width: auto; flex: 1 1 auto; min-width: 0; }
-  .card .muted { order: 3; }
   .total { font-size: 20px; margin: 0; }
 }

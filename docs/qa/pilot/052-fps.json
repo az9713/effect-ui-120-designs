@@ -1,9 +1,10 @@
 {
   "frames": 62,
-  "ms": 1003,
-  "fps": 61.8,
+  "ms": 1015,
+  "fps": 61.1,
   "maxRows": 22,
   "window": "21",
+  "entered": true,
   "jumped": true,
   "narrowRows": "12"
 }
