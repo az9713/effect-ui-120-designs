@@ -46,10 +46,10 @@ export const CountryPicker = Html.component({
     RequestedClose: ($) => $.evolve({ open: false }),
     Picked: ($, { code }) => $.evolve({ code, open: false }),
     Edited: ($, { text, reason }) =>
-      reason === "escape-key"
+      reason === "escape-key" || reason === "input-clear"
         ? $.evolve({ open: false })
-        : reason === "input-clear"
-          ? $.evolve({ text, open: false })
+        : reason === "clear-press"
+          ? $.evolve({ text: "", code: "", open: false })
           : $.evolve({ text, open: true })
   },
   head: () => [Head.title("Shipping country")],
@@ -83,7 +83,9 @@ export const CountryPicker = Html.component({
               combobox.label(h.div).children("Country"),
               combobox.inputGroup(h.div).children(
                 combobox.input(h.input.attr("aria-label", "Filter countries")),
-                combobox.clear({ element: h.button })?.children("Clear")
+                h.button.attr("type", "button").attr("id", "clear-country").on("click", () =>
+                  Message.Edited({ text: "", reason: "clear-press" })
+                ).children("Clear")
               ),
               combobox.positioner(h.div.class("popup")).children(
                 combobox.popup(h.div).children(

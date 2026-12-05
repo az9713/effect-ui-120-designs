@@ -90,37 +90,75 @@ const nextAvailable = (from: string, key: string, shift: boolean) => {
 
 let focusTicket = 0
 let chasing = false
+let pending = false
+let logical: string | null = null
+let origin: string | null = null
+let navTimer: ReturnType<typeof setTimeout> | undefined
+const stopChase = () => {
+  focusTicket++
+  pending = false
+  logical = null
+  origin = null
+  clearTimeout(navTimer)
+}
 const focusIso = (target: string, hops = 0, ticket = hops === 0 ? ++focusTicket : focusTicket) => {
   if (ticket !== focusTicket) return
   const button = document.querySelector(`button.day[data-iso="${target}"]:not([data-outside-month])`)
   if (button instanceof HTMLButtonElement && !button.disabled) {
     button.focus()
+    pending = false
+    origin = target
     return
   }
-  if (hops > 8) return
+  if (hops > 8) {
+    pending = false
+    return
+  }
   const shown = document.querySelector("button.day[data-iso]:not([data-outside-month])")?.getAttribute("data-iso") ?? ""
   const label = target.slice(0, 7) > shown.slice(0, 7) ? "Next month" : "Previous month"
   const nav = document.querySelector(`[aria-label="${label}"]`)
-  if (!(nav instanceof HTMLButtonElement) || nav.disabled) return
+  if (!(nav instanceof HTMLButtonElement) || nav.disabled) {
+    pending = false
+    return
+  }
   chasing = true
   nav.click()
   chasing = false
   setTimeout(() => focusIso(target, hops + 1, ticket), 40)
 }
+const scheduleFocus = (iso: string) => {
+  logical = iso
+  const button = document.querySelector(`button.day[data-iso="${iso}"]:not([data-outside-month])`)
+  if (button instanceof HTMLButtonElement && !button.disabled) {
+    clearTimeout(navTimer)
+    focusTicket++
+    pending = false
+    origin = iso
+    button.focus()
+    return
+  }
+  pending = true
+  const ticket = ++focusTicket
+  clearTimeout(navTimer)
+  navTimer = setTimeout(() => focusIso(iso, 0, ticket), 0)
+}
 
 const gridKeys = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"])
 
 if (typeof document !== "undefined") {
-  document.addEventListener("pointerdown", () => { if (!chasing) focusTicket++ }, true)
+  document.addEventListener("pointerdown", () => { if (!chasing) stopChase() }, true)
   document.addEventListener("keydown", (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey || !gridKeys.has(event.key)) return
     const target = event.target
     if (!(target instanceof HTMLElement) || !target.matches("button.day")) return
-    const from = target.getAttribute("data-iso")
-    if (from === null) return
+    const fromDom = target.getAttribute("data-iso")
+    if (fromDom === null) return
+    const burst = pending && logical !== null && fromDom === origin
+    const from = burst && logical !== null ? logical : fromDom
+    if (!burst) origin = fromDom
     event.preventDefault()
     event.stopImmediatePropagation()
-    focusIso(nextAvailable(from, event.key, event.shiftKey))
+    scheduleFocus(nextAvailable(from, event.key, event.shiftKey))
   }, true)
 }
 
@@ -192,15 +230,16 @@ export const HotelCalendar = Html.component({
               h.tbody.children(
                 month.weeks.map((week, row) =>
                   h.tr.key(String(row)).children(
-                    week.map((date) =>
-                      month.cell({ element: h.td, date }).children(
+                    week.map((date) => {
+                      const blockedNight = blocked.has(iso(date))
+                      const button = h.button.class("day").attr("data-iso", iso(date))
+                      return month.cell({ element: h.td, date }).children(
                         month.day({
-                          element: h.button.class("day").attr("data-iso", iso(date)),
-                          date,
-                          unavailable: blocked.has(iso(date))
+                          element: blockedNight ? button.attr("data-blocked", "") : button,
+                          date
                         }).children(String(DateTime.getPartUtc(date, "day")))
                       )
-                    )
+                    })
                   )
                 )
               )
