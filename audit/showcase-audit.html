@@ -170,6 +170,7 @@ a{color:var(--b)}
 
 <h2 id="proofs">5. Live proofs in Chrome</h2>
 <h3>5.1 #73 Upload lanes: the switch lane does not prove switch mode</h3>
+<p class="card"><strong>Update, 5 December 2026:</strong> fixed after this audit. The lane labels now come from each job's start event and its <code>Effect.onInterrupt</code> finalizer, the inspector is included, and "Add a file" works on a busy lane. With every mode set to <code>"concurrent"</code>, the Switch lane now ends "3 done" instead of "2 cancelled, 1 done". The measurements below describe the version before the fix.</p>
 <p>Method:</p>
 <ol>
 <li>Build the design as committed.</li>

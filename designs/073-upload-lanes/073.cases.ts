@@ -6,11 +6,12 @@
 import { Case } from "effect/ui/testing"
 import { UploadLanes } from "./main.ts"
 
-const job = (n: number, status: "Running" | "Queued" | "Done" | "Cancelled") => ({
+const job = (n: number, status: "Running" | "Queued" | "Done" | "Cancelled" | "Dropped", ms = 0) => ({
   job: n,
   name: `Sample file ${n + 1}`,
   status,
-  wait: 400
+  wait: 400,
+  ms
 })
 
 export const UploadCases = Case.make(UploadLanes, {
@@ -28,7 +29,7 @@ export const UploadCases = Case.make(UploadLanes, {
     model: {
       lanes: [
         { lane: "concurrent", jobs: [] },
-        { lane: "switch", jobs: [job(0, "Cancelled"), job(1, "Cancelled"), job(2, "Running")] },
+        { lane: "switch", jobs: [job(0, "Cancelled", 284), job(1, "Cancelled", 285), job(2, "Running")] },
         { lane: "queue", jobs: [] }
       ]
     }
