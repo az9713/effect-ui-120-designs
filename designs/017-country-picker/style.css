@@ -13,7 +13,7 @@
 }
 .combo > :first-child { grid-column: 1 / -1; grid-row: 1; }
 .combo [data-combobox-group] { display: contents; }
-.combo input { grid-column: 1; grid-row: 2; width: 100%; }
+.combo input { grid-column: 1; grid-row: 2; width: 100%; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 #clear-country { grid-column: 2; grid-row: 2; }
 .combo [data-combobox-positioner] {
   grid-column: 1;

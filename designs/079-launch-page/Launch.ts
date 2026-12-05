@@ -25,17 +25,17 @@ export const LaunchPage = Html.component({
   head: ({ model }) => [Head.title(`Sample launch: ${model.count}`)],
   view: (h, model) =>
     h.main.class("page").children(
+      h.p.class("kicker").children("Effect UI · Launch"),
       h.h1.children(
         "Sample launch",
         h.span.class("live-cue").children("Live")
       ),
-      h.p.children("This sentence is in the prerendered HTML and can be read with JavaScript off."),
+      h.p.children("Count your launches. The number is saved with the page."),
       h.p.class("count-label").attr("id", "launch-count").children("Launch count"),
       h.output.class("output").attr("aria-labelledby", "launch-count").children(String(model.count)),
       h.div.class("row live-only").children(
         h.button.class("primary").on("click", Message.ClickedIncrement()).children("Increment"),
         h.button.on("click", Message.ClickedReset()).children("Reset")
-      ),
-      h.p.class("kicker").children("Effect UI · HtmlServerVite + HtmlHydrate")
+      )
     )
 })

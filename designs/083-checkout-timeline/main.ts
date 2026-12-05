@@ -62,6 +62,7 @@ export const Checkout = Html.component({
               h.div.class("row").children(
                 h.input
                   .attr("id", "promo-code")
+                  .attr("aria-invalid", model.codeError === "" ? "false" : "true")
                   .attr("aria-describedby", model.codeError === "" ? "promo-hint" : "promo-hint promo-error")
                   .value(model.code)
                   .on("input", ({ value }) => Message.EditedCode({ code: value })),
@@ -127,12 +128,29 @@ const dockInspector = () => {
       doc.documentElement.lang = "en"
       doc.title = "Effect UI inspector"
       const launcher = doc.querySelector(".launcher")
-      if (launcher === null) return
-      const countNode = launcher.querySelector(".launcher-count")
-      if (countNode !== null && countNode.getAttribute("aria-hidden") !== "true") countNode.setAttribute("aria-hidden", "true")
-      const count = countNode?.textContent?.trim() ?? ""
-      const name = count === "" ? "Open the Effect UI inspector" : `Open the Effect UI inspector, ${count}`
-      if (launcher.getAttribute("aria-label") !== name) launcher.setAttribute("aria-label", name)
+      if (launcher !== null) {
+        const countNode = launcher.querySelector(".launcher-count")
+        if (countNode !== null && countNode.getAttribute("aria-hidden") !== "true") countNode.setAttribute("aria-hidden", "true")
+        const count = countNode?.textContent?.trim() ?? ""
+        const name = count === "" ? "Open the Effect UI inspector" : `Open the Effect UI inspector, ${count}`
+        if (launcher.getAttribute("aria-label") !== name) launcher.setAttribute("aria-label", name)
+      }
+      for (const button of doc.querySelectorAll("button.row-button")) {
+        const parts: Array<string> = []
+        const walk = (node: Node) => {
+          if (node.nodeType === 3) {
+            const text = node.textContent?.trim() ?? ""
+            if (text !== "") parts.push(text)
+            return
+          }
+          if (node.nodeType === 1 && (node as Element).getAttribute("aria-hidden") === "true") return
+          for (const child of node.childNodes) walk(child)
+        }
+        walk(button)
+        const visible = parts.join("").replace(/\s+/g, " ").trim()
+        if (visible !== "" && button.getAttribute("aria-label") !== visible) button.setAttribute("aria-label", visible)
+      }
+      frame.dataset.pilotClosed = doc.querySelector(".panel") === null ? "yes" : "no"
     }
     nameTheLauncher()
     if (doc.body.dataset.pilotNamed !== "yes") {

@@ -22,6 +22,7 @@ button {
   cursor: pointer;
 }
 button.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
 input, select {
   background: var(--panel);
   border: 1px solid var(--line);

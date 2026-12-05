@@ -98,7 +98,7 @@ export const Cart = Html.component({
       model.receipt === ""
         ? null
         : h.section.class("card").children(
-          h.h2.children("Order placed"),
+          h.h2.attr("id", "order-placed").attr("tabindex", "-1").children("Order placed"),
           h.p.children(model.receipt),
           h.button.on("click", Message.ClickedNew()).children("Start a new order")
         ),
@@ -113,7 +113,7 @@ export const Cart = Html.component({
         model.notice !== "" ? model.notice : `Total ${money(totalOf(model.lines))}`
       ),
       h.div.class("row").children(
-        h.button.on("click", Message.Added({ sku: "mug" })).children("Add mug"),
+        h.button.attr("id", "add-mug").on("click", Message.Added({ sku: "mug" })).children("Add mug"),
         h.button.on("click", Message.Added({ sku: "notebook" })).children("Add notebook"),
         h.button.disabled(!hasMug).on("click", Message.Removed({ sku: "mug" })).children("Remove mug"),
         h.button.class("primary").disabled(empty).on("click", Message.ClickedPlace()).children("Place order")
@@ -121,3 +121,17 @@ export const Cart = Html.component({
     )
   }
 }).pipe(Component.provide(PlaceOrder.layer))
+
+if (typeof document !== "undefined") {
+  document.addEventListener("focusout", (event) => {
+    const button = event.target
+    if (!(button instanceof HTMLButtonElement)) return
+    if (event.relatedTarget instanceof HTMLElement) return
+    const label = button.textContent?.trim() ?? ""
+    setTimeout(() => {
+      if (document.activeElement !== document.body) return
+      if (label === "Place order") document.getElementById("order-placed")?.focus()
+      if (label === "Start a new order") document.getElementById("add-mug")?.focus()
+    }, 0)
+  })
+}

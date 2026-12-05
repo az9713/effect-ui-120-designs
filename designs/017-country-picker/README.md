@@ -12,4 +12,4 @@ npm run build
 
 Open `designs/017-country-picker/dist/index.html`.
 
-Rough agent time: 12 minutes. Line count: 195, from `wc -l` of the `.ts` and `.css` files in this folder, excluding `dist/`, `*.cases.ts`, `*.test.ts`, and `capture.ts`.
+Rough agent time: 12 minutes. Line count: 200, from `wc -l` of the `.ts` and `.css` files in this folder, excluding `dist/`, `*.cases.ts`, `*.test.ts`, and `capture.ts`.

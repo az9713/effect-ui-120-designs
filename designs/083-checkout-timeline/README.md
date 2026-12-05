@@ -16,4 +16,4 @@ npm run build
 
 Open `designs/083-checkout-timeline/dist/index.html`.
 
-Rough agent time: 15 minutes. Line count: 235, from `wc -l` of the `.ts` and `.css` files in this folder, excluding `dist/`, `*.cases.ts`, `*.test.ts`, and `capture.ts`.
+Rough agent time: 15 minutes. Line count: 273, from `wc -l` of the `.ts` and `.css` files in this folder, excluding `dist/`, `*.cases.ts`, `*.test.ts`, and `capture.ts`.

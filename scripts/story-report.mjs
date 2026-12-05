@@ -50,8 +50,11 @@ Independent design, not an official Effect design.
 <meta name="color-scheme" content="dark"><title>087 Cart Story report</title>
 <style>
 :root{color-scheme:dark} body{margin:0;background:#10120e;color:#f4f0e6;font:17px/1.5 ui-sans-serif,system-ui,sans-serif}
-main{max-width:960px;margin:0 auto;padding:16px} table{border-collapse:collapse;width:100%;margin:0 0 24px}
-td,th{border-bottom:1px solid #3c4033;text-align:left;padding:10px;vertical-align:top}
+body{overflow-x:hidden} main{max-width:960px;margin:0 auto;padding:16px}
+.scroll{overflow-x:auto;max-width:100%;margin:0 0 24px}
+.scroll:focus-visible{outline:3px solid #ffe56a;outline-offset:2px}
+table{border-collapse:collapse;width:max-content;min-width:100%;margin:0}
+td,th{border-bottom:1px solid #3c4033;text-align:left;padding:10px;vertical-align:top;white-space:nowrap}
 a:focus-visible,button:focus-visible{outline:3px solid #ffe56a;outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
 </style></head><body><main>
@@ -59,10 +62,10 @@ a:focus-visible,button:focus-visible{outline:3px solid #ffe56a;outline-offset:2p
 <h1>Cart Story report</h1>
 <p>Each row is one message and the cart after it. Place order stays pending until the test resolves that command by hand. The #118 logic test is not part of this report.</p>
 <h2>Messages and state</h2>
-<table><thead><tr><th>Step</th><th>Cart</th><th>Notice</th><th>Receipt</th><th>Command</th><th>Total</th></tr></thead><tbody>${storyRows}</tbody></table>
+<div class="scroll" tabindex="0" role="region" aria-label="Messages and state"><table><thead><tr><th>Step</th><th>Cart</th><th>Notice</th><th>Receipt</th><th>Command</th><th>Total</th></tr></thead><tbody>${storyRows}</tbody></table></div>
 <h2>087 tests</h2>
 <p>${passed} of ${tests.length} tests passed.</p>
-<table><thead><tr><th>Test</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>
+<div class="scroll" tabindex="0" role="region" aria-label="087 tests"><table><thead><tr><th>Test</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>
 </main></body></html>`
 writeFileSync(resolve("designs/087-cart-story/report.html"), html)
 writeFileSync(resolve("docs/qa/pilot/087-report.html"), html)

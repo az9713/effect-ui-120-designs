@@ -49,8 +49,10 @@ export const CountryPicker = Html.component({
         ? $.evolve({ text: labelOf($.model.code), open: false })
         : $.evolve({ open: false })
     },
-    Picked: ($, { code }) => $.evolve({ code, text: labelOf(code), open: false }),
+    Picked: ($, { code }) =>
+      code === "" ? $.evolve({ code: "", text: "", open: true }) : $.evolve({ code, text: labelOf(code), open: false }),
     Edited: ($, { text, reason }) => {
+      const typed = text === "None" ? "" : text
       if (reason === "clear-press") return $.evolve({ text: "", code: "", open: false })
       if (reason === "escape-key") {
         return $.model.code === ""
@@ -63,7 +65,9 @@ export const CountryPicker = Html.component({
           ? $.evolve({ open: false })
           : $.evolve({ text: labelOf($.model.code), open: false })
       }
-      if (reason === "input-change") return $.evolve({ text, open: true })
+      if (reason === "input-change") {
+        return typed === "" ? $.evolve({ text: "", code: "", open: true }) : $.evolve({ text: typed, open: true })
+      }
       return $.model
     }
   },
@@ -89,7 +93,8 @@ export const CountryPicker = Html.component({
           onEmit: {
             RequestedOpen: () => Message.RequestedOpen(),
             RequestedClose: ({ reason }) => Message.RequestedClose({ reason }),
-            Picked: ({ value }) => Message.Picked({ code: typeof value === "string" ? value : "" }),
+            Picked: ({ value }) =>
+              Message.Picked({ code: typeof value === "string" && value !== "None" ? value : "" }),
             RequestedInputValue: ({ inputValue, reason }) => Message.Edited({ text: inputValue, reason }),
             Highlighted: () => undefined,
             Settled: () => undefined

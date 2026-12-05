@@ -30,7 +30,7 @@ p{margin:0 0 12px}
 button{font:inherit;font-size:17px;min-height:44px;min-width:44px;margin:0 8px 8px 0;background:#1a1d16;color:#f4f0e6;border:1px solid #3c4033;border-radius:8px;padding:8px 14px}
 button[aria-pressed="true"]{background:#d6f25c;color:#14160c;border-color:transparent}
 #stage{box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow:hidden;padding:8px;margin:0 0 12px;background:#1a1d16;border:1px solid #3c4033;border-radius:8px}
-#frame{margin:0;width:max-content;background:transparent;border:0;padding:0;font:14px/1.2 ui-monospace,ui-monospace,monospace;white-space:pre;transform-origin:top left}
+#frame{margin:0;width:max-content;background:transparent;border:0;padding:0;font:14px/1 ui-monospace,ui-monospace,monospace;white-space:pre;transform-origin:top left}
 :focus-visible{outline:3px solid #ffe56a;outline-offset:2px}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
@@ -52,7 +52,15 @@ const stage = document.getElementById("stage")
 const nav = document.getElementById("nav")
 function fit(){
   pre.style.transform = "none"
+  pre.style.lineHeight = "1"
+  if (window.innerWidth < 600) {
+    pre.style.fontSize = "11px"
+    stage.style.overflow = "auto"
+    stage.style.height = "min(70vh, 480px)"
+    return
+  }
   pre.style.fontSize = "14px"
+  stage.style.overflow = "hidden"
   const availW = Math.max(40, stage.clientWidth - 16)
   const availH = Math.max(120, window.innerHeight - stage.getBoundingClientRect().top - 88)
   const scale = Math.min(1, availW / Math.max(1, pre.scrollWidth), availH / Math.max(1, pre.scrollHeight))

@@ -8,8 +8,11 @@ Independent design, not an official Effect design.
 <meta name="color-scheme" content="dark"><title>087 Cart Story report</title>
 <style>
 :root{color-scheme:dark} body{margin:0;background:#10120e;color:#f4f0e6;font:17px/1.5 ui-sans-serif,system-ui,sans-serif}
-main{max-width:960px;margin:0 auto;padding:16px} table{border-collapse:collapse;width:100%;margin:0 0 24px}
-td,th{border-bottom:1px solid #3c4033;text-align:left;padding:10px;vertical-align:top}
+body{overflow-x:hidden} main{max-width:960px;margin:0 auto;padding:16px}
+.scroll{overflow-x:auto;max-width:100%;margin:0 0 24px}
+.scroll:focus-visible{outline:3px solid #ffe56a;outline-offset:2px}
+table{border-collapse:collapse;width:max-content;min-width:100%;margin:0}
+td,th{border-bottom:1px solid #3c4033;text-align:left;padding:10px;vertical-align:top;white-space:nowrap}
 a:focus-visible,button:focus-visible{outline:3px solid #ffe56a;outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
 </style></head><body><main>
@@ -17,8 +20,8 @@ a:focus-visible,button:focus-visible{outline:3px solid #ffe56a;outline-offset:2p
 <h1>Cart Story report</h1>
 <p>Each row is one message and the cart after it. Place order stays pending until the test resolves that command by hand. The #118 logic test is not part of this report.</p>
 <h2>Messages and state</h2>
-<table><thead><tr><th>Step</th><th>Cart</th><th>Notice</th><th>Receipt</th><th>Command</th><th>Total</th></tr></thead><tbody><tr><td>Initial state</td><td>Your cart is empty.</td><td></td><td></td><td></td><td>$0.00</td></tr><tr><td>Added mug</td><td>1 × Sample mug</td><td></td><td></td><td></td><td>$12.00</td></tr><tr><td>Added mug</td><td>2 × Sample mug</td><td></td><td></td><td></td><td>$24.00</td></tr><tr><td>Added notebook</td><td>2 × Sample mug, 1 × Sample notebook</td><td></td><td></td><td></td><td>$32.00</td></tr><tr><td>ClickedPlace</td><td>2 × Sample mug, 1 × Sample notebook</td><td>Placing order.</td><td></td><td>PlaceOrder { qty: 3 } is pending. The test resolves it by hand.</td><td>$32.00</td></tr><tr><td>Resolved PlaceOrder by hand</td><td>Your cart is empty.</td><td></td><td>Order placed: 2 × Sample mug, 1 × Sample notebook, total $32.00</td><td>PlaceOrder resolved with Placed</td><td>$0.00</td></tr></tbody></table>
+<div class="scroll" tabindex="0" role="region" aria-label="Messages and state"><table><thead><tr><th>Step</th><th>Cart</th><th>Notice</th><th>Receipt</th><th>Command</th><th>Total</th></tr></thead><tbody><tr><td>Initial state</td><td>Your cart is empty.</td><td></td><td></td><td></td><td>$0.00</td></tr><tr><td>Added mug</td><td>1 × Sample mug</td><td></td><td></td><td></td><td>$12.00</td></tr><tr><td>Added mug</td><td>2 × Sample mug</td><td></td><td></td><td></td><td>$24.00</td></tr><tr><td>Added notebook</td><td>2 × Sample mug, 1 × Sample notebook</td><td></td><td></td><td></td><td>$32.00</td></tr><tr><td>ClickedPlace</td><td>2 × Sample mug, 1 × Sample notebook</td><td>Placing order.</td><td></td><td>PlaceOrder { qty: 3 } is pending. The test resolves it by hand.</td><td>$32.00</td></tr><tr><td>Resolved PlaceOrder by hand</td><td>Your cart is empty.</td><td></td><td>Order placed: 2 × Sample mug, 1 × Sample notebook, total $32.00</td><td>PlaceOrder resolved with Placed</td><td>$0.00</td></tr></tbody></table></div>
 <h2>087 tests</h2>
 <p>6 of 6 tests passed.</p>
-<table><thead><tr><th>Test</th><th>Status</th></tr></thead><tbody><tr><td>Cart starts empty</td><td>passed</td></tr><tr><td>Cart adds and stacks a mug</td><td>passed</td></tr><tr><td>Cart removes one mug</td><td>passed</td></tr><tr><td>Cart resolves Place order by hand</td><td>passed</td></tr><tr><td>Cart an empty cart places nothing</td><td>passed</td></tr><tr><td>Cart records each message, the state after it, and the hand-resolved order</td><td>passed</td></tr></tbody></table>
+<div class="scroll" tabindex="0" role="region" aria-label="087 tests"><table><thead><tr><th>Test</th><th>Status</th></tr></thead><tbody><tr><td>Cart starts empty</td><td>passed</td></tr><tr><td>Cart adds and stacks a mug</td><td>passed</td></tr><tr><td>Cart removes one mug</td><td>passed</td></tr><tr><td>Cart resolves Place order by hand</td><td>passed</td></tr><tr><td>Cart an empty cart places nothing</td><td>passed</td></tr><tr><td>Cart records each message, the state after it, and the hand-resolved order</td><td>passed</td></tr></tbody></table></div>
 </main></body></html>

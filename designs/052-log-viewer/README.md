@@ -12,4 +12,4 @@ npm run build
 
 Open `designs/052-log-viewer/dist/index.html`.
 
-Rough agent time: 12 minutes. Line count: 141, from `wc -l` of the `.ts` and `.css` files in this folder, excluding `dist/`, `*.cases.ts`, `*.test.ts`, and `capture.ts`.
+Rough agent time: 12 minutes. Line count: 138, from `wc -l` of the `.ts` and `.css` files in this folder, excluding `dist/`, `*.cases.ts`, `*.test.ts`, and `capture.ts`.

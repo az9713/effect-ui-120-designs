@@ -3,8 +3,8 @@
    Independent design, not an official Effect design. */
 @import "../tokens.css";
 @import "../base.css";
-.count-label { margin: 0 0 4px; }
-.output { display: block; font-size: 64px; line-height: 1.15; margin: 0 0 16px; }
+.count-label { margin: 0 0 8px; line-height: 1.4; }
+.output { display: block; font-size: 64px; line-height: 1; margin: 4px 0 16px; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; }
 .live-only { display: none; }
 html.is-live .live-only { display: flex; }

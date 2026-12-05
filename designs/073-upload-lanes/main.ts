@@ -191,5 +191,25 @@ export const UploadLanes = Html.component({
     )
 }).pipe(Component.provide(Layer.mergeAll(ConcurrentJob.layer, SwitchJob.layer, QueueJob.layer, SwitchAdvance.layer)))
 
+if (typeof document !== "undefined") {
+  document.addEventListener("focusout", (event) => {
+    const button = event.target
+    if (!(button instanceof HTMLButtonElement)) return
+    if (event.relatedTarget instanceof HTMLElement) return
+    const label = button.textContent?.trim() ?? ""
+    const actions = button.parentElement
+    setTimeout(() => {
+      if (document.activeElement !== document.body) return
+      if (label === "Run burst") {
+        const cancel = actions?.querySelector("button:not(.primary)")
+        if (cancel instanceof HTMLElement) cancel.focus()
+      } else if (label === "Cancel") {
+        const run = actions?.querySelector("button.primary")
+        if (run instanceof HTMLElement) run.focus()
+      }
+    }, 0)
+  })
+}
+
 const root = document.getElementById("root")
 if (root) Layer.launch(BrowserHost.mount(UploadLanes, {}, root)).pipe(Effect.runFork)

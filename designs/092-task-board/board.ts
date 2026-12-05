@@ -68,7 +68,6 @@ export const TaskBoard = OpenTui.component({
       ? ["No tasks yet."]
       : model.items.map((name, index) => index === model.selected ? `> ${name}` : `  ${name}`)
     const guide = [
-      `Selected: ${selected}.`,
       "Enter adds the name in the field.",
       "Tab moves between the field and the list.",
       "j scrolls down. k scrolls up.",

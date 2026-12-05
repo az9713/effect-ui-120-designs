@@ -209,7 +209,7 @@ async function showMonth(page, month) {
       document.querySelector("button.day[data-iso]:not([data-outside-month])")?.getAttribute("data-iso")?.slice(0, 7) ?? ""
     )
     if (shown === month) return
-    await page.click(`[aria-label="${month > shown ? "Next month" : "Previous month"}"]`)
+    await page.click(`[aria-label="${month > shown ? "Next" : "Prev"}"]`)
     await new Promise((r) => setTimeout(r, 40))
   }
 }
@@ -374,8 +374,8 @@ try {
     await showMonth(page, "2026-06")
     await shot(page, "032-1280-default")
     await gate(page, "032 1280 default")
-    const prev = await page.$eval("[aria-label='Previous month']", (el) => el.textContent?.trim())
-    if (prev !== "Previous month") fail(`032 prev name ${prev}`)
+    const prev = await page.$eval("[aria-label='Prev']", (el) => el.textContent?.trim())
+    if (prev !== "Prev") fail(`032 prev name ${prev}`)
     await page.click("button.day[data-iso='2026-06-19']")
     await new Promise((r) => setTimeout(r, 80))
     const checkIn = await page.$eval("[role=status]", (el) => el.textContent?.trim() ?? "")
@@ -444,7 +444,7 @@ try {
     await gate(page, `052 ${width} default`)
     const windowText = await page.$eval(".meta", (el) => el.textContent?.trim() ?? "")
     log(`052 window ${width} ${windowText}`)
-    if (!windowText.startsWith("Showing rows") || !windowText.includes("100,000")) fail(`052 window ${windowText}`)
+    if (!windowText.startsWith("Row ") || !windowText.includes("100,000")) fail(`052 window ${windowText}`)
     await page.click("[aria-label='Row number']")
     await page.keyboard.down("Control")
     await page.keyboard.press("KeyA")

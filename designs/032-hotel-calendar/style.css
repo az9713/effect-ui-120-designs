@@ -3,9 +3,10 @@
    Independent design, not an official Effect design. */
 @import "../tokens.css";
 @import "../base.css";
-.nav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.nav button { white-space: nowrap; }
-.status-slot { min-height: 6.5em; }
+.nav { display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; }
+.nav h2 { flex: 1; margin: 0; text-align: center; font-size: 18px; white-space: nowrap; }
+.nav button { white-space: nowrap; flex: none; }
+.status-slot { min-height: 0; margin-top: 8px; }
 .summary { font: 16px var(--mono); margin: 0 0 4px; }
 .error { color: var(--danger); font: 16px var(--mono); margin: 0; }
 .grid { border-collapse: separate; border-spacing: 4px; width: 100%; max-width: 420px; }
@@ -14,7 +15,16 @@
 .day { width: 44px; min-width: 44px; padding: 0; }
 .day[data-selected], .day[data-in-range] { background: #2a3118; }
 .day[data-range-start], .day[data-range-end] { background: var(--accent); color: var(--accent-ink); }
-.day[data-unavailable], .day[data-blocked] { color: var(--danger); text-decoration: line-through; }
-.day[data-outside-month] { opacity: 0.45; }
-.day:disabled { color: #6e6a60; }
+button.day:disabled { opacity: 1; }
+.day:disabled { color: #8d8a80; }
+.day[data-outside-month],
+.day[data-outside-month]:disabled { color: #8d8a80; opacity: 1; }
+.day[data-unavailable], .day[data-blocked],
+.day[data-blocked][data-range-start], .day[data-blocked][data-range-end],
+.day[data-blocked][data-selected], .day[data-blocked][data-in-range] {
+  background: transparent;
+  color: var(--danger);
+  text-decoration: line-through;
+  opacity: 1;
+}
 #clear-dates { margin-top: 8px; }
