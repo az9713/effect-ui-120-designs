@@ -8,7 +8,7 @@ One snake game, two hosts. The audit (section 9, item 8) keeps this one because 
 
 - `logic.ts` has no host import. It holds the Model Schema, the messages, `reduce`, the board as text rows, and `timer`: a Subscription on `Stream.tick("180 millis")`.
 - `web.ts` (`Html.component`) and `tui.ts` (`OpenTui.component`) both call `reduce` and both list `timer` only while the game runs. So Pause drops the Subscription, and no tick arrives.
-- Web keys: arrows or WASD turn, Space pauses, R restarts, through `HtmlSubscription.onDocument("keydown")`. Buttons do the same for touch. Terminal keys: w a s d, p, r, through `OpenTuiSubscription.shortcuts`.
+- Web keys: arrows or WASD turn, Space pauses, R restarts, through `HtmlSubscription.onDocument("keydown")`. The page matches the physical key (`code`, such as `KeyW`), not `key`, so Caps Lock, Shift and AZERTY layouts still work. Buttons do the same for touch. Terminal keys: w a s d, p, r, through `OpenTuiSubscription.shortcuts`.
 - A new game starts paused ("Ready. Press start."), so the snake does not hit the wall before the player looks.
 - Food comes from a seeded generator in the Model, so both hosts and the tests see the same board.
 

@@ -8,9 +8,17 @@ import { Head } from "effect/ui"
 import { Html, HtmlSubscription } from "effect/ui/html"
 import { type Dir, initSnake, Message, reduce, SIZE, SnakeModel, statusOf, timer } from "./logic.ts"
 
-const keyDir: Record<string, Dir> = {
+// Physical key codes, not `key`: Caps Lock, Shift and AZERTY layouts change `key` ("W", "z").
+const codeDir: Record<string, Dir> = {
   ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right",
-  w: "up", s: "down", a: "left", d: "right"
+  KeyW: "up", KeyS: "down", KeyA: "left", KeyD: "right"
+}
+
+export const keyMessage = (code: string): Message | undefined => {
+  if (code === "Space" || code === "KeyP") return Message.ToggledPause()
+  if (code === "KeyR") return Message.Restarted()
+  const dir = codeDir[code]
+  return dir === undefined ? undefined : Message.Turned({ dir })
 }
 
 export const SnakeWeb = Html.component({ name: "SnakeWeb", model: SnakeModel, message: Message }).make({
@@ -18,12 +26,7 @@ export const SnakeWeb = Html.component({ name: "SnakeWeb", model: SnakeModel, me
   update: ($, message) => reduce($.model, message),
   subscriptions: ($) => [
     $.model.state === "running" && timer,
-    HtmlSubscription.onDocument("keydown", ({ key }) => {
-      if (key === " " || key === "p") return Message.ToggledPause()
-      if (key === "r") return Message.Restarted()
-      const dir = keyDir[key]
-      return dir === undefined ? undefined : Message.Turned({ dir })
-    }, { preventDefault: true })
+    HtmlSubscription.onDocument("keydown", ({ code }) => keyMessage(code), { preventDefault: true })
   ],
   head: () => [Head.title("Snake on two hosts")],
   view: (h, model) => {

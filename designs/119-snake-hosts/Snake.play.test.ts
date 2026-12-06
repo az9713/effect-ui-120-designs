@@ -9,7 +9,7 @@ import { TestClock } from "effect/testing"
 import { HtmlLocator, HtmlPlay } from "effect/ui/html/testing"
 import { TestHost } from "effect/ui/testing"
 import { initSnake, Message, reduce, rows } from "./logic.ts"
-import { SnakeWeb } from "./web.ts"
+import { keyMessage, SnakeWeb } from "./web.ts"
 
 describe("119 Snake logic", () => {
   it("moves one cell per tick and ignores a turn onto its neck", () => {
@@ -25,6 +25,15 @@ describe("119 Snake logic", () => {
     let m = reduce(initSnake(), Message.ToggledPause())
     for (let i = 0; i < 12; i++) m = reduce(m, Message.Ticked())
     assert.strictEqual(m.state, "over")
+  })
+
+  it("reads the physical key, so Caps Lock and other layouts still turn", () => {
+    // Caps Lock W and AZERTY Z both report code "KeyW".
+    assert.deepStrictEqual(keyMessage("KeyW"), Message.Turned({ dir: "up" }))
+    assert.deepStrictEqual(keyMessage("KeyA"), Message.Turned({ dir: "left" }))
+    assert.deepStrictEqual(keyMessage("Space"), Message.ToggledPause())
+    assert.deepStrictEqual(keyMessage("KeyR"), Message.Restarted())
+    assert.strictEqual(keyMessage("KeyQ"), undefined)
   })
 
   it("draws the same rows from the same Model", () => {
