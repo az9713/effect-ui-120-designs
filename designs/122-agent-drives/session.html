@@ -1,0 +1,341 @@
+<!--
+Effect UI — MIT License
+Copyright (c) 2023 Effectful Technologies Inc
+Independent design, not an official Effect design.
+-->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><title>122 Agent drives the app</title>
+<style>
+body{margin:0;background:#10120e;color:#f4f0e6;font:17px/1.5 ui-sans-serif,system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:16px} .k{font:12px/1.4 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#d6f25c}
+ol{padding-left:0;list-style:none} li{border-top:1px solid #3c4033;padding:8px 0} h2{font-size:18px;margin:0}
+code,pre{font:14px/1.4 ui-monospace,monospace} pre{background:#1a1d16;padding:10px;overflow-x:auto;white-space:pre-wrap}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:#d6f25c} summary:focus-visible{outline:3px solid #ffe56a;outline-offset:2px}
+.muted{color:#cfc8b6}
+</style></head><body><main>
+<p class="k">Effect UI · DevTools MCP</p>
+<h1>Agent drives the app</h1>
+<p>A scripted MCP client (<code>agent.mjs</code>) plays the agent. It talks to the DevTools server (<code>effect-ui-devtools --dispatch</code>) over MCP while the todo app is open in a browser. It reads state, sends messages, waits for the Commands, explains a chain, and paints the page at an old entry. It is a script, not a language model: it shows the tools, not judgement.</p>
+<p class="muted">Recorded 2026-12-06T04:46:42.281Z. Model before: 0 todos. Model after: 2 todos, version 3, saved 3.</p>
+<ol>
+<li><h2>1. <code>list_sessions</code></h2><p>Find the open page.</p>
+<details><summary>Arguments and result</summary><pre>{}</pre><pre>{
+  "result": [
+    {
+      "session": "mxbcxvgq-k1",
+      "app": "TodoApp",
+      "host": "browser",
+      "connected": false,
+      "controllable": false,
+      "instances": 1,
+      "entries": 18,
+      "first": 1,
+      "last": 18
+    },
+    {
+      "session": "mxbcypmk-k1",
+      "app": "TodoApp",
+      "host": "browser",
+      "connected": false,
+      "controllable": false,
+      "instances": 1,
+      "entries": 18,
+      "first": 1,
+      "last": 18
+    },
+    {
+      "session": "mxbczewi-k1",
+      "app": "TodoApp",
+      "host": "browser",
+      "connected": true,
+      "controllable": true,
+      "notRecording": [],
+      "instances": 1,
+      "entries": 4,
+      "first": 1,
+      "last": 4
+    },
+    {
+      "session": "mxbczqe6-k1",
+      "app": "TodoApp",
+      "host": "browser",
+      "connected": true,
+      "controllable": true,
+      "notRecording": [],
+      "instances": 1,
+      "entries": 4,
+      "first": 1,
+      "last": 4
+    },
+    {
+      "session": "mxbd03mm-k1",
+      "app": "TodoApp",
+      "host": "browser",
+      "connected": true,
+      "controllable": true,
+      "notRecording": [],
+      "instances": 1,
+      "entries": 4,
+      "first": 1,
+      "last": 4
+    }
+  ]
+}</pre></details></li>
+<li><h2>2. <code>list_instances</code></h2><p>Find the TodoApp instance.</p>
+<details><summary>Arguments and result</summary><pre>{}</pre><pre>{
+  "result": [
+    {
+      "instance": 0,
+      "path": "/TodoApp",
+      "component": "TodoApp",
+      "mounted": 2
+    }
+  ]
+}</pre></details></li>
+<li><h2>3. <code>get_message_schema</code></h2><p>Learn what Submitted looks like before sending it.</p>
+<details><summary>Arguments and result</summary><pre>{
+  "instance": 0,
+  "tag": "Submitted"
+}</pre><pre>{
+  "result": {
+    "schema": {
+      "type": "object",
+      "properties": {
+        "_tag": {
+          "type": "string",
+          "enum": [
+            "Submitted"
+          ]
+        }
+      },
+      "required": [
+        "_tag"
+      ],
+      "additionalProperties": true
+    },
+    "definitions": {},
+    "examples": [
+      {
+        "message": {
+          "_tag": "Submitted"
+        }
+      }
+    ]
+  }
+}</pre></details></li>
+<li><h2>4. <code>get_state</code></h2><p>Read the Model before acting.</p>
+<details><summary>Arguments and result</summary><pre>{
+  "instance": 0
+}</pre><pre>{
+  "result": {
+    "instance": 0,
+    "path": "/TodoApp",
+    "at": 4,
+    "model": {
+      "todos": [],
+      "draft": "",
+      "nextId": 1,
+      "version": 0,
+      "savedVersion": 0,
+      "error": false
+    },
+    "props": {
+      "saved": []
+    }
+  }
+}</pre></details></li>
+<li><h2>5. <code>dispatch</code></h2><p>Add two todos and tick the first one, as a user would.</p>
+<details><summary>Arguments and result</summary><pre>{
+  "instance": 0,
+  "messages": [
+    {
+      "_tag": "Typed",
+      "draft": "Buy milk"
+    },
+    {
+      "_tag": "Submitted"
+    },
+    {
+      "_tag": "Typed",
+      "draft": "Write README"
+    },
+    {
+      "_tag": "Submitted"
+    },
+    {
+      "_tag": "Toggled",
+      "id": 1
+    }
+  ]
+}</pre><pre>{
+  "result": {
+    "outcomes": [
+      {
+        "_tag": "Updated",
+        "seq": 5
+      },
+      {
+        "_tag": "Updated",
+        "seq": 6
+      },
+      {
+        "_tag": "Updated",
+        "seq": 8
+      },
+      {
+        "_tag": "Updated",
+        "seq": 9
+      },
+      {
+        "_tag": "Updated",
+        "seq": 10
+      }
+    ],
+    "applied": 5,
+    "of": 5
+  }
+}</pre></details></li>
+<li><h2>6. <code>wait</code></h2><p>Let the queued SaveTodos runs finish.</p>
+<details><summary>Arguments and result</summary><pre>{
+  "since": 4,
+  "instance": 0,
+  "timeout": 5000
+}</pre><pre>{
+  "result": {
+    "settled": true,
+    "last": 18
+  }
+}</pre></details></li>
+<li><h2>7. <code>get_state</code></h2><p>Check the result: 2 todos, 3 changes, all saved.</p>
+<details><summary>Arguments and result</summary><pre>{
+  "instance": 0
+}</pre><pre>{
+  "result": {
+    "instance": 0,
+    "path": "/TodoApp",
+    "at": 18,
+    "model": {
+      "todos": [
+        {
+          "id": 1,
+          "title": "Buy milk",
+          "done": true
+        },
+        {
+          "id": 2,
+          "title": "Write README",
+          "done": false
+        }
+      ],
+      "draft": "",
+      "nextId": 3,
+      "version": 3,
+      "savedVersion": 3,
+      "error": false
+    },
+    "props": {
+      "saved": []
+    }
+  }
+}</pre></details></li>
+<li><h2>8. <code>list_entries</code></h2><p>Find the first Submitted entry.</p>
+<details><summary>Arguments and result</summary><pre>{
+  "instance": 0,
+  "tag": "Submitted",
+  "filter": "messages"
+}</pre><pre>{
+  "result": {
+    "total": 2,
+    "rows": [
+      {
+        "seq": 6,
+        "tag": "Update",
+        "instance": 0,
+        "path": "/TodoApp",
+        "label": "Submitted",
+        "changed": true
+      },
+      {
+        "seq": 9,
+        "tag": "Update",
+        "instance": 0,
+        "path": "/TodoApp",
+        "label": "Submitted",
+        "changed": true
+      }
+    ]
+  }
+}</pre></details></li>
+<li><h2>9. <code>get_chain</code></h2><p>Explain what the first Submitted caused.</p>
+<details><summary>Arguments and result</summary><pre>{
+  "seq": 6
+}</pre><pre>{
+  "result": [
+    {
+      "step": "source",
+      "source": {
+        "_tag": "Dispatch"
+      }
+    },
+    {
+      "step": "entry",
+      "seq": 6,
+      "is": "Update Submitted"
+    },
+    {
+      "step": "command",
+      "index": 0,
+      "command": {
+        "_tag": "Effect",
+        "name": "todo/SaveTodos",
+        "group": null,
+        "args": {
+          "todos": [
+            {
+              "id": 1,
+              "title": "Buy milk",
+              "done": false
+            }
+          ],
+          "version": 1
+        }
+      }
+    },
+    {
+      "step": "started",
+      "seq": 7,
+      "is": "todo/SaveTodos started"
+    },
+    {
+      "step": "result",
+      "seq": 11,
+      "is": "Update SavedTodos"
+    },
+    {
+      "step": "end",
+      "seq": 12,
+      "is": "todo/SaveTodos ended",
+      "afterMs": 367
+    }
+  ]
+}</pre></details></li>
+<li><h2>10. <code>show_entry</code></h2><p>Paint the page as it was at that entry (time travel).</p>
+<details><summary>Arguments and result</summary><pre>{
+  "seq": 6
+}</pre><pre>{
+  "result": {
+    "paused": 6,
+    "fellBack": [],
+    "fallbacks": [],
+    "skipped": []
+  }
+}</pre></details></li>
+<li><h2>11. <code>resume</code></h2><p>Show the live page again.</p>
+<details><summary>Arguments and result</summary><pre>{}</pre><pre>{
+  "result": {
+    "resumed": true
+  }
+}</pre></details></li>
+</ol>
+</main></body></html>

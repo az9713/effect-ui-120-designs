@@ -27,7 +27,8 @@ const designs = [
   "084-time-travel-todo",
   "087-cart-story",
   "118-cart-hosts",
-  "121-feature-swap"
+  "121-feature-swap",
+  "122-agent-drives"
 ]
 
 for (const dir of designs) {

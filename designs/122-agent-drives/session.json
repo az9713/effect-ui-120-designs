@@ -1,0 +1,171 @@
+{
+  "recorded": "2026-12-06T04:46:42.269Z",
+  "before": {
+    "result": {
+      "instance": 0,
+      "path": "/TodoApp",
+      "at": 4,
+      "model": {
+        "todos": [],
+        "draft": "",
+        "nextId": 1,
+        "version": 0,
+        "savedVersion": 0,
+        "error": false
+      },
+      "props": {
+        "saved": []
+      }
+    }
+  },
+  "after": {
+    "result": {
+      "instance": 0,
+      "path": "/TodoApp",
+      "at": 18,
+      "model": {
+        "todos": [
+          {
+            "id": 1,
+            "title": "Buy milk",
+            "done": true
+          },
+          {
+            "id": 2,
+            "title": "Write README",
+            "done": false
+          }
+        ],
+        "draft": "",
+        "nextId": 3,
+        "version": 3,
+        "savedVersion": 3,
+        "error": false
+      },
+      "props": {
+        "saved": []
+      }
+    }
+  },
+  "seq": 6,
+  "transcript": [
+    {
+      "tool": "list_sessions",
+      "args": {},
+      "why": "Find the open page.",
+      "text": "{\"result\":[{\"session\":\"mxbcxvgq-k1\",\"app\":\"TodoApp\",\"host\":\"browser\",\"connected\":false,\"controllable\":false,\"instances\":1,\"entries\":18,\"first\":1,\"last\":18},{\"session\":\"mxbcypmk-k1\",\"app\":\"TodoApp\",\"host\":\"browser\",\"connected\":false,\"controllable\":false,\"instances\":1,\"entries\":18,\"first\":1,\"last\":18},{\"session\":\"mxbczewi-k1\",\"app\":\"TodoApp\",\"host\":\"browser\",\"connected\":true,\"controllable\":true,\"notRecording\":[],\"instances\":1,\"entries\":4,\"first\":1,\"last\":4},{\"session\":\"mxbczqe6-k1\",\"app\":\"TodoApp\",\"host\":\"browser\",\"connected\":true,\"controllable\":true,\"notRecording\":[],\"instances\":1,\"entries\":4,\"first\":1,\"last\":4},{\"session\":\"mxbd03mm-k1\",\"app\":\"TodoApp\",\"host\":\"browser\",\"connected\":true,\"controllable\":true,\"notRecording\":[],\"instances\":1,\"entries\":4,\"first\":1,\"last\":4}]}",
+      "isError": false
+    },
+    {
+      "tool": "list_instances",
+      "args": {},
+      "why": "Find the TodoApp instance.",
+      "text": "{\"result\":[{\"instance\":0,\"path\":\"/TodoApp\",\"component\":\"TodoApp\",\"mounted\":2}]}",
+      "isError": false
+    },
+    {
+      "tool": "get_message_schema",
+      "args": {
+        "instance": 0,
+        "tag": "Submitted"
+      },
+      "why": "Learn what Submitted looks like before sending it.",
+      "text": "{\"result\":{\"schema\":{\"type\":\"object\",\"properties\":{\"_tag\":{\"type\":\"string\",\"enum\":[\"Submitted\"]}},\"required\":[\"_tag\"],\"additionalProperties\":true},\"definitions\":{},\"examples\":[{\"message\":{\"_tag\":\"Submitted\"}}]}}",
+      "isError": false
+    },
+    {
+      "tool": "get_state",
+      "args": {
+        "instance": 0
+      },
+      "why": "Read the Model before acting.",
+      "text": "{\"result\":{\"instance\":0,\"path\":\"/TodoApp\",\"at\":4,\"model\":{\"todos\":[],\"draft\":\"\",\"nextId\":1,\"version\":0,\"savedVersion\":0,\"error\":false},\"props\":{\"saved\":[]}}}",
+      "isError": false
+    },
+    {
+      "tool": "dispatch",
+      "args": {
+        "instance": 0,
+        "messages": [
+          {
+            "_tag": "Typed",
+            "draft": "Buy milk"
+          },
+          {
+            "_tag": "Submitted"
+          },
+          {
+            "_tag": "Typed",
+            "draft": "Write README"
+          },
+          {
+            "_tag": "Submitted"
+          },
+          {
+            "_tag": "Toggled",
+            "id": 1
+          }
+        ]
+      },
+      "why": "Add two todos and tick the first one, as a user would.",
+      "text": "{\"result\":{\"outcomes\":[{\"_tag\":\"Updated\",\"seq\":5},{\"_tag\":\"Updated\",\"seq\":6},{\"_tag\":\"Updated\",\"seq\":8},{\"_tag\":\"Updated\",\"seq\":9},{\"_tag\":\"Updated\",\"seq\":10}],\"applied\":5,\"of\":5}}",
+      "isError": false
+    },
+    {
+      "tool": "wait",
+      "args": {
+        "since": 4,
+        "instance": 0,
+        "timeout": 5000
+      },
+      "why": "Let the queued SaveTodos runs finish.",
+      "text": "{\"result\":{\"settled\":true,\"last\":18}}",
+      "isError": false
+    },
+    {
+      "tool": "get_state",
+      "args": {
+        "instance": 0
+      },
+      "why": "Check the result: 2 todos, 3 changes, all saved.",
+      "text": "{\"result\":{\"instance\":0,\"path\":\"/TodoApp\",\"at\":18,\"model\":{\"todos\":[{\"id\":1,\"title\":\"Buy milk\",\"done\":true},{\"id\":2,\"title\":\"Write README\",\"done\":false}],\"draft\":\"\",\"nextId\":3,\"version\":3,\"savedVersion\":3,\"error\":false},\"props\":{\"saved\":[]}}}",
+      "isError": false
+    },
+    {
+      "tool": "list_entries",
+      "args": {
+        "instance": 0,
+        "tag": "Submitted",
+        "filter": "messages"
+      },
+      "why": "Find the first Submitted entry.",
+      "text": "{\"result\":{\"total\":2,\"rows\":[{\"seq\":6,\"tag\":\"Update\",\"instance\":0,\"path\":\"/TodoApp\",\"label\":\"Submitted\",\"changed\":true},{\"seq\":9,\"tag\":\"Update\",\"instance\":0,\"path\":\"/TodoApp\",\"label\":\"Submitted\",\"changed\":true}]}}",
+      "isError": false
+    },
+    {
+      "tool": "get_chain",
+      "args": {
+        "seq": 6
+      },
+      "why": "Explain what the first Submitted caused.",
+      "text": "{\"result\":[{\"step\":\"source\",\"source\":{\"_tag\":\"Dispatch\"}},{\"step\":\"entry\",\"seq\":6,\"is\":\"Update Submitted\"},{\"step\":\"command\",\"index\":0,\"command\":{\"_tag\":\"Effect\",\"name\":\"todo/SaveTodos\",\"group\":null,\"args\":{\"todos\":[{\"id\":1,\"title\":\"Buy milk\",\"done\":false}],\"version\":1}}},{\"step\":\"started\",\"seq\":7,\"is\":\"todo/SaveTodos started\"},{\"step\":\"result\",\"seq\":11,\"is\":\"Update SavedTodos\"},{\"step\":\"end\",\"seq\":12,\"is\":\"todo/SaveTodos ended\",\"afterMs\":367}]}",
+      "isError": false
+    },
+    {
+      "tool": "show_entry",
+      "args": {
+        "seq": 6
+      },
+      "why": "Paint the page as it was at that entry (time travel).",
+      "text": "{\"result\":{\"paused\":6,\"fellBack\":[],\"fallbacks\":[],\"skipped\":[]}}",
+      "isError": false
+    },
+    {
+      "tool": "resume",
+      "args": {},
+      "why": "Show the live page again.",
+      "text": "{\"result\":{\"resumed\":true}}",
+      "isError": false
+    }
+  ]
+}
