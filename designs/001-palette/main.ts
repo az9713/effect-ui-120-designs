@@ -178,6 +178,3 @@ const root = document.getElementById("root")
 if (root) {
   Layer.launch(BrowserHost.mount(Palette, {}, root)).pipe(Effect.runFork)
 }
-
-// /ship test: a type error on purpose. /ship must find it in CI and fix it.
-export const shipTest: number = "red on purpose"
