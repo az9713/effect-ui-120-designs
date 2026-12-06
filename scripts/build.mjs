@@ -19,6 +19,7 @@ const designs = [
   "017-country-picker",
   "032-hotel-calendar",
   "052-log-viewer",
+  "068-url-search",
   "073-upload-lanes",
   "074-cached-search",
   "078-failure-isolation",
