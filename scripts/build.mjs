@@ -27,6 +27,7 @@ const designs = [
   "084-time-travel-todo",
   "087-cart-story",
   "118-cart-hosts",
+  "119-snake-hosts",
   "121-feature-swap",
   "122-agent-drives"
 ]
