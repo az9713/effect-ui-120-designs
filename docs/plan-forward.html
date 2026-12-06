@@ -1,0 +1,117 @@
+<!--
+Effect UI — MIT License
+Copyright (c) 2023 Effectful Technologies Inc
+Independent design, not an official Effect design.
+-->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Effect UI designs: the plan forward</title>
+<style>
+  :root { --bg: #0f172a; --card: #1e293b; --ink: #e2e8f0; --ink2: #cbd5e1; --muted: #94a3b8; --orange: #fb923c; --teal: #2dd4bf; --line: #334155; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 ui-sans-serif, system-ui, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 30px; margin: 0 0 4px; }
+  h2 { font-size: 21px; margin: 40px 0 12px; color: var(--orange); }
+  p, li { color: var(--ink2); }
+  .muted { color: var(--muted); }
+  .kicker { font: 12px/1.4 ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--teal); margin: 0 0 8px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin: 12px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  code { font: 14px ui-monospace, monospace; color: var(--teal); }
+  a { color: var(--teal); }
+  .done { color: var(--teal); font-weight: 600; }
+  .next { color: var(--orange); font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+<p class="kicker">Effect UI · 120-design plan · status 2026-12-05</p>
+<h1>The plan forward</h1>
+<p class="muted">Where the design run stopped, and what to build next when the work starts again.</p>
+
+<h2>1. Where the work stopped</h2>
+<div class="card">
+<ul>
+  <li><code>main</code> is at <code>8cdf665</code> (PR #11 merged). The <a href="../designs/index.html">gallery</a> lists 21 designs.</li>
+  <li><span class="done">Tier 1 is complete.</span> All 12 designs of the audit build list (<a href="../audit/showcase-audit.html#build">audit section 9</a>) are built.</li>
+  <li>Each Effect capability in the audit has at least one design. The last gaps closed with 074 (QueryPersistence), 121 (Feature) and 123 (UiAtom and tracing).</li>
+  <li>CI (<code>pilot.yml</code>, job <code>check</code>) runs on each pull request and each push to <code>main</code>. A ruleset on <code>main</code> requires a pull request and a green <code>check</code>.</li>
+</ul>
+</div>
+
+<h2>2. Tier 1: built (12 of 12)</h2>
+<table>
+  <thead><tr><th>Order</th><th>Design</th><th>What it shows on screen</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>073 Upload lanes</td><td>Command modes; visible state comes from the runtime.</td></tr>
+    <tr><td>2</td><td>074 Cached live search</td><td>Each keystroke interrupts the last request; cache hits; offline reload keeps results.</td></tr>
+    <tr><td>3</td><td>078 Failure isolation</td><td>One component fails; the others keep running; retry on a Schedule.</td></tr>
+    <tr><td>4</td><td>121 Feature swap (new)</td><td>The same view runs against a real Layer and a fake Layer.</td></tr>
+    <tr><td>5</td><td>084 Time-travel todo</td><td>Message log with Commands in the causal chain.</td></tr>
+    <tr><td>6</td><td>122 Agent drives the app (new)</td><td>A scripted MCP client reads, dispatches and time-travels the app.</td></tr>
+    <tr><td>7</td><td>089 Booking Play report</td><td>A 30-minute hold tested in milliseconds with TestClock.</td></tr>
+    <tr><td>8</td><td>119 Snake on two hosts</td><td>Shared logic and a timer Subscription on web and terminal.</td></tr>
+    <tr><td>9</td><td>105 Terminal game under the inspector</td><td>A headless MessageLog streams a terminal app to DevTools.</td></tr>
+    <tr><td>10</td><td>081 Shipped query results</td><td>A prerendered query result; "refetches in this browser: 0".</td></tr>
+    <tr><td>11</td><td>068 Search with URL state</td><td>Text, order and page live only in the URL; Back and reload restore them.</td></tr>
+    <tr><td>12</td><td>123 One trace across two clicks (new)</td><td>Two Commands in one trace, drawn as a span waterfall; a shared Atom read by a second root.</td></tr>
+  </tbody>
+</table>
+
+<h2>3. Step 1 (next): Tier 2, one kit design for each missing category</h2>
+<p>The audit asks for one kit design for each kit category A to H. Four categories have one: A (001 Palette), C (017 Country picker), E (032 Hotel calendar) and H (052 Log viewer). Categories B, D, F and G need one each. Recommended picks:</p>
+<table>
+  <thead><tr><th>Category</th><th>Pick</th><th>Kit modules</th><th>Reason</th></tr></thead>
+  <tbody>
+    <tr><td>B Menus and navigation</td><td><span class="next">#10 Editor menubar</span></td><td>Menubar</td><td>The densest keyboard contract in the category: with one menu open, hover opens the next.</td></tr>
+    <tr><td>D Form controls and validation</td><td><span class="next">#30 Checkout form</span></td><td>Form, Fieldset, Button, Validation</td><td>Submit moves focus to the first invalid field; one fieldset disables all fields.</td></tr>
+    <tr><td>F Disclosure and feedback</td><td><span class="next">#43 Deploy notifications</span></td><td>Toast, Toaster</td><td>A Command outside the view posts toasts. This connects the kit to Effect.</td></tr>
+    <tr><td>G Gesture, drag and scroll</td><td><span class="next">#46 Kanban board</span></td><td>SortableList</td><td>Drag to reorder with live-region announcements. Desktop headless Chrome can test it; swipe and the software keyboard need touch.</td></tr>
+  </tbody>
+</table>
+<p>Method: one branch from <code>main</code>, one commit for each design, one pull request. After Tier 2 the gallery has 25 designs.</p>
+
+<h2>4. Step 2: decide the total</h2>
+<div class="card">
+<p>The audit recommends about 20 to 30 designs, not 120, and leaves the choice to the owner. After Tier 2 there are 25. Two options:</p>
+<ul>
+  <li><strong>Stop near 25 to 30.</strong> Add a design only when it shows a behaviour that no built design shows.</li>
+  <li><strong>Continue into Tier 3:</strong> the other kit concepts. The audit says about 53 of the 61 kit-only concepts repeat widgets that React kits already have.</li>
+</ul>
+<p>The audit cut list also defers terminal concepts #96, #101, #102, #103 and #104 (vocabulary, not behaviour) and #120 as a standalone design (it is a naming rule for every design).</p>
+</div>
+
+<h2>5. Step 3 (last): native designs #106 to #117</h2>
+<p>These wait until one native design runs on a real device. Plan risk 3 is open, and the native pilot was not built.</p>
+
+<h2>6. How to build a design</h2>
+<div class="card">
+<ol>
+  <li>Make a folder <code>designs/NNN-name/</code> with <code>index.html</code>, <code>vite.config.ts</code> (copy of 074; copy 079 for a prerendered page), <code>main.ts</code>, the component <code>.ts</code>, <code>style.css</code>, a <code>*.story.test.ts</code> and a README.</li>
+  <li>Add the folder to the list in <code>scripts/build.mjs</code> and a link in <code>designs/index.html</code>. Update the design count in the gallery and the README.</li>
+  <li>Run <code>npm run typecheck</code>, <code>npm test</code>, <code>npm run report</code>, <code>npm run build</code> and <code>npm run terminals</code>.</li>
+  <li>The build rewrites every <code>dist/index.html</code>. Revert the ones of the designs you did not change. Commit only your design's files.</li>
+  <li>Check the page in Chrome from <code>python -m http.server</code>, with axe (WCAG 2 A/AA). When a setting is the point of the design, build once without it and show that the result changes.</li>
+</ol>
+</div>
+
+<h2>7. Story test lessons</h2>
+<ul>
+  <li>A query in <code>queries</code> needs <code>keepPending(name)</code> or <code>loaded</code> before the next <code>send</code>.</li>
+  <li>A <code>UiAtom</code> write is settled by the issued Command: <code>.resolve(Status.set(v), undefined as never)</code>.</li>
+  <li><code>expectExact</code> does not compare <code>parentSpan</code>. Assert the resulting span's <code>traceId</code>.</li>
+  <li>Use <code>it.live</code> for <code>HtmlServer.renderToHtml</code> with a fetcher that sleeps. The test clock stops it.</li>
+  <li>A prerender hydrates each query result stale. Only <code>staleTime: "Infinity"</code> skips the refetch.</li>
+</ul>
+
+<p class="muted">Sources: <a href="../audit/showcase-audit.html">showcase audit</a>, <a href="../plan.md">plan.md</a>, <a href="../index.html">the 120-design plan</a>.</p>
+</main>
+</body>
+</html>

@@ -13,6 +13,8 @@ Gallery of 21 built designs: <https://az9713.github.io/effect-ui-120-designs/des
 
 Showcase audit of the plan and the pilot: <https://az9713.github.io/effect-ui-120-designs/audit/showcase-audit.html>
 
+The plan forward (status and next steps): <https://az9713.github.io/effect-ui-120-designs/docs/plan-forward.html>
+
 ## Credit
 
 Effect UI is part of [Effect](https://github.com/Effect-TS/effect), published under the MIT license by Effectful Technologies Inc.
