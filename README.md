@@ -1,6 +1,6 @@
 # Effect UI: a plan for 120 designs
 
-This repository holds the plan, plus 18 built designs under `designs/`.
+This repository holds the plan, plus 21 built designs under `designs/`.
 
 The live page is here: <https://az9713.github.io/effect-ui-120-designs/>
 
@@ -9,7 +9,7 @@ The live page is here: <https://az9713.github.io/effect-ui-120-designs/>
 
 The 120 designs described in the plan are proposed work, not a finished gallery.
 
-Gallery of 18 built designs: <https://az9713.github.io/effect-ui-120-designs/designs/index.html>
+Gallery of 21 built designs: <https://az9713.github.io/effect-ui-120-designs/designs/index.html>
 
 Showcase audit of the plan and the pilot: <https://az9713.github.io/effect-ui-120-designs/audit/showcase-audit.html>
 

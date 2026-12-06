@@ -1,0 +1,23 @@
+/* Effect UI — MIT License
+   Copyright (c) 2023 Effectful Technologies Inc
+   Independent design, not an official Effect design. */
+@import "../tokens.css";
+@import "../base.css";
+.stats { display: flex; gap: 24px; flex-wrap: wrap; margin: 16px 0; }
+.stat { display: flex; flex-direction: column; gap: 4px; }
+.num { font: 40px/1 var(--mono); color: var(--accent); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.notes { list-style: none; padding: 0; display: grid; gap: 12px; }
+.notes li { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; }
+.notes h2 { font-size: 18px; margin: 0 0 4px; }
+.notes p { margin: 0; }
+.ver { font: 14px var(--mono); color: var(--accent); }
+.live-only { display: none; }
+html.is-live .live-only { display: flex; }
+.live-cue { display: none; margin-left: 8px; }
+html.is-live .live-cue {
+  display: inline-block; padding: 2px 8px; border-radius: 999px;
+  background: var(--accent); color: var(--accent-ink);
+  font: 12px/1.4 var(--mono); vertical-align: middle;
+}
+.noscript { margin: 16px; }

@@ -19,24 +19,27 @@ const designs = [
   "017-country-picker",
   "032-hotel-calendar",
   "052-log-viewer",
+  "068-url-search",
   "073-upload-lanes",
   "074-cached-search",
   "078-failure-isolation",
   "079-launch-page",
+  "081-shipped-results",
   "083-checkout-timeline",
   "084-time-travel-todo",
   "087-cart-story",
   "118-cart-hosts",
   "119-snake-hosts",
   "121-feature-swap",
-  "122-agent-drives"
+  "122-agent-drives",
+  "123-release-trace"
 ]
 
 for (const dir of designs) {
   const root = resolve("designs", dir)
   console.log(`build ${dir}`)
   const config = { configFile: resolve(root, "vite.config.ts"), root }
-  if (dir === "079-launch-page") {
+  if (dir === "079-launch-page" || dir === "081-shipped-results") {
     const builder = await createBuilder(config)
     await builder.buildApp()
   } else {
