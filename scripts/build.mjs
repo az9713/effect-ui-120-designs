@@ -20,6 +20,7 @@ const designs = [
   "032-hotel-calendar",
   "052-log-viewer",
   "073-upload-lanes",
+  "074-cached-search",
   "079-launch-page",
   "083-checkout-timeline",
   "087-cart-story",
