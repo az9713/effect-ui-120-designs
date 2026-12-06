@@ -31,7 +31,8 @@ const designs = [
   "118-cart-hosts",
   "119-snake-hosts",
   "121-feature-swap",
-  "122-agent-drives"
+  "122-agent-drives",
+  "123-release-trace"
 ]
 
 for (const dir of designs) {
