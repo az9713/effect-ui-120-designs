@@ -15,7 +15,7 @@ writeFileSync(source, JSON.stringify(raw))
 const tests = []
 const files = (raw.testResults ?? raw.testModules ?? []).filter((file) => {
   const name = String(file.name ?? "")
-  return !name.includes("118-cart-hosts")
+  return name.includes("087-cart-story")
 })
 for (const file of files) {
   const assertions = file.assertionResults ?? file.tasks ?? file.tests ?? []

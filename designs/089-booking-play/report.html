@@ -1,0 +1,22 @@
+<!--
+Effect UI — MIT License
+Copyright (c) 2023 Effectful Technologies Inc
+Independent design, not an official Effect design.
+-->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><title>089 Booking Play report</title>
+<style>
+body{margin:0;background:#10120e;color:#f4f0e6;font:17px/1.5 ui-sans-serif,system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:16px} .k{font:12px/1.4 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#d6f25c}
+.big{font:600 28px/1.2 ui-monospace,monospace;color:#d6f25c} .muted{color:#cfc8b6}
+.scroll{overflow-x:auto} .scroll:focus-visible{outline:3px solid #ffe56a;outline-offset:2px}
+table{border-collapse:collapse;width:max-content;min-width:100%} td,th{border-bottom:1px solid #3c4033;text-align:left;padding:8px 10px;vertical-align:top}
+</style></head><body><main>
+<p class="k">Effect UI · Play</p>
+<h1>Booking Play report</h1>
+<p>Two Play tests mount the booking component on <code>TestHost</code> with its real Commands. No browser runs. The TestClock owns time, so a 30-minute hold expires in milliseconds of wall time.</p>
+<p class="big">30 minutes of hold in 75 ms of wall time</p>
+<p class="muted">Clock is the TestClock time (mm:ss.ms). Wall ms is real time since the test started, including the mount.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Steps"><table><thead><tr><th>Test</th><th>Step</th><th>Clock</th><th>Status shown</th><th>Wall ms</th></tr></thead><tbody><tr><td>books inside the hold</td><td>Hold seat, then 200 ms</td><td>00:00.200</td><td>Seat A2 is held for 30 minutes.</td><td>100</td></tr><tr><td>books inside the hold</td><td>29 minutes later, Confirm, then 200 ms</td><td>29:00.400</td><td>Booked: BK-A2</td><td>178</td></tr><tr><td>books inside the hold</td><td>1 hour later: no expiry after booking</td><td>89:00.400</td><td>Booked: BK-A2</td><td>193</td></tr><tr><td>expires the hold</td><td>Hold seat, then 200 ms</td><td>00:00.200</td><td>Seat B1 is held for 30 minutes.</td><td>45</td></tr><tr><td>expires the hold</td><td>29 min 59 s later: still held</td><td>29:59.200</td><td>Seat B1 is held for 30 minutes.</td><td>60</td></tr><tr><td>expires the hold</td><td>1 s later: 30 minutes reached</td><td>30:00.200</td><td>Your hold expired. Pick a seat again.</td><td>75</td></tr></tbody></table></div>
+</main></body></html>

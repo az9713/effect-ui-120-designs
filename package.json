@@ -10,7 +10,7 @@
     "report": "node scripts/story-report.mjs",
     "build": "node scripts/build.mjs",
     "terminals": "node scripts/terminal-smoke.mjs",
-    "capture": "bun designs/092-task-board/capture.ts && bun designs/118-cart-hosts/capture.ts"
+    "capture": "bun designs/092-task-board/capture.ts && bun designs/118-cart-hosts/capture.ts && bun designs/119-snake-hosts/capture.ts"
   },
   "dependencies": {
     "@effect/platform-node": "4.2.0",

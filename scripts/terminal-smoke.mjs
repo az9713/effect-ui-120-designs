@@ -11,7 +11,9 @@ import { spawn } from "node:child_process"
 const bun = process.env.BUN ?? "bun"
 const entries = [
   "designs/092-task-board/main.ts",
-  "designs/118-cart-hosts/tui-main.ts"
+  "designs/118-cart-hosts/tui-main.ts",
+  "designs/119-snake-hosts/tui-main.ts",
+  "designs/105-terminal-inspector/tui-main.ts"
 ]
 
 const run = (file) => new Promise((resolve) => {
