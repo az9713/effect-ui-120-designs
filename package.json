@@ -6,7 +6,7 @@
   "description": "Pilot of 10 Effect UI designs. Independent work, not an official Effect project.",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "mkdir -p docs/qa/pilot && vitest run --reporter=json --outputFile=docs/qa/pilot/087-vitest.json",
+    "test": "vitest run --reporter=json --outputFile=docs/qa/pilot/087-vitest.json",
     "report": "node scripts/story-report.mjs",
     "build": "node scripts/build.mjs",
     "terminals": "node scripts/terminal-smoke.mjs",
