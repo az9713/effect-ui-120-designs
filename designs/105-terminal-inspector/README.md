@@ -28,4 +28,4 @@ bun designs/105-terminal-inspector/record.ts        # or the scripted game
 
 `npm run terminals` launches `tui-main.ts` with `EFFECT_UI_SMOKE=1` (import check only).
 
-Rough agent time: 10 minutes. Line count: 46, from `wc -l` of `tui-main.ts` and `record.ts`.
+Rough agent time: 10 minutes. Line count: 52, from `wc -l` of `tui-main.ts` and `record.ts`.
