@@ -21,6 +21,7 @@ const designs = [
   "052-log-viewer",
   "073-upload-lanes",
   "074-cached-search",
+  "078-failure-isolation",
   "079-launch-page",
   "083-checkout-timeline",
   "087-cart-story",
